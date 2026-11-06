@@ -125,8 +125,20 @@ main{padding-block:1.4rem 4rem;display:flex;flex-direction:column;gap:1.4rem}
 .b-bad{color:var(--bad);background:var(--bad-bg)}
 .b-flat{color:var(--flat);background:var(--flat-bg)}
 .why{font-size:.86rem;color:var(--ink-2);min-width:0}
+.why-lg{font-family:var(--f-read);font-size:.95rem;line-height:1.55;
+  color:var(--ink-2);padding:0 .95rem .85rem;max-width:34rem}
+.badge{font-size:1.18rem}
+.nextbox{border-top:1px solid var(--rule);padding:.6rem .95rem .7rem;
+  display:flex;flex-direction:column;gap:.35rem;background:var(--panel-2)}
+.nx-h{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-3)}
+.nx{display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap}
+.nx-a{font-family:var(--f-mono);font-size:.74rem;font-weight:600;
+  color:var(--accent);white-space:nowrap}
+.nx-w{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);min-width:0}
+.muted{display:block;margin-top:.45rem;color:var(--ink-3);opacity:.85}
 .gates{border-top:1px solid var(--rule);padding:.6rem .95rem .8rem;
-  display:flex;flex-direction:column;gap:.3rem;margin-top:auto}
+  display:flex;flex-direction:column;gap:.3rem}
 .gate{display:grid;grid-template-columns:1rem 1fr auto;gap:.5rem;
   align-items:baseline;font-family:var(--f-mono);font-size:.74rem}
 .gate .m{font-weight:600}
@@ -134,7 +146,7 @@ main{padding-block:1.4rem 4rem;display:flex;flex-direction:column;gap:1.4rem}
   text-overflow:ellipsis;white-space:nowrap}
 .gate .num{color:var(--ink-3)}
 .ok{color:var(--good)} .no{color:var(--bad)} .cau{color:var(--warn)}
-.note{padding:.55rem .95rem .8rem;font-size:.78rem;color:var(--ink-3);
+.note{padding:.55rem .95rem .8rem;margin-top:auto;font-size:.78rem;color:var(--ink-3);
   border-top:1px solid var(--rule);font-family:var(--f-mono);line-height:1.45}
 
 /* ---------- quotes ---------- */
@@ -308,6 +320,24 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
           <tr><td>4</td><td>VIX between 15 and 20</td><td>hold current, gray zone</td></tr>
           <tr><td>5</td><td>otherwise</td><td>CC, sell covered calls</td></tr>
         </tbody></table></div>
+      <div class="scroll"><table><caption>How often the gates actually block Rule 1
+        <span class="cs">Fridays 2011&ndash;2026 where F&amp;G &le; 25 and VIX &ge; 20 both fired</span></caption>
+        <thead><tr><th class="wide">Outcome</th><th>Fridays</th><th>Share</th></tr></thead>
+        <tbody>
+          <tr><td class="wide">Rule 1 fired</td><td>77</td><td>100%</td></tr>
+          <tr class="hi"><td class="wide">&hellip; but SPY was below its 200-day, so Bull blocked it</td><td>51</td><td>66%</td></tr>
+          <tr><td class="wide">&hellip; blocked by Stabilized, VIX still making highs</td><td>21</td><td>27%</td></tr>
+          <tr><td class="wide">Passed both gates and entered</td><td>18</td><td>23%</td></tr>
+          <tr><td class="wide">Blocked by Bull but rescued by the Apr/Nov branch</td><td>6</td><td>8%</td></tr>
+        </tbody></table></div>
+      <p><strong>The Bull gate cancels most of Rule 1.</strong> The conditions
+      that fire it &mdash; extreme fear with elevated VIX &mdash; are the same
+      conditions that put SPY below its 200-day average, so two thirds of the
+      time the trigger fires and the trend gate immediately vetoes it. Only 18
+      of 77 firings became entries through the standard branch. Worth sitting
+      with, because the same 200-day filter was tested on the SVIX gate and
+      rejected there for looking better than it was. It has not been put
+      through that test here.</p>
       <p>Two gates sit on top of any SPXL entry. <strong>Stabilized</strong>
       requires VIX to be below its own 10-day high, so the rule never adds
       leverage while volatility is still making new highs. <strong>Bull</strong>
@@ -318,18 +348,28 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
     <section id="gate">
       <span class="eyebrow">The SVIX gate</span>
       <h2>The futures curve is the only filter that earns its place</h2>
-      <p>Measured on 4-week forward returns from every day VIX closed at or above
-      25, using actual SVIX since its 2022 inception and a calibrated &minus;1x
-      VIXY proxy before that.</p>
+      <p>Measured on 4-week forward returns, using actual SVIX since its 2022
+      inception and a calibrated &minus;1x VIXY proxy before that. The first
+      row is the sample that matches the live rule exactly &mdash; a fresh
+      cross up through 25 with the curve in contango. The rows beneath it
+      widen the sample to every day VIX sat at or above 25, which is a larger
+      but looser population; they are shown for contrast, not as the rule.</p>
       <div class="scroll"><table id="t-gate"><caption>What each cell returned
         <span class="cs" id="gate-cap"></span></caption>
         <thead><tr><th>Cell</th><th>Days</th><th>Episodes</th><th>Mean</th>
           <th>Median</th><th>Positive</th><th>Worst</th><th>Mean/sd</th></tr></thead>
         <tbody></tbody></table></div>
-      <p>The gate's job is the tail, not the average. Requiring the curve to
-      slope upward takes the worst 4-week outcome from roughly &minus;75% to
-      roughly &minus;20%, and it is the only condition tested that survives a
-      correction for how many conditions were tested.</p>
+      <p>The gate's job is the tail, not the average. Measured like for like
+      on the rule's own sample &mdash; fresh crosses only &mdash; adding the
+      curve condition takes the worst 4-week outcome from
+      <strong>&minus;75.5%</strong> across 63 crosses to
+      <strong>&minus;20.2%</strong> across the 37 that had the curve behind
+      them, and lifts mean/sd from 0.35 to 0.68. The 26 crosses it refuses
+      returned +2.6% on average and carry the entire &minus;75.5% tail. It is
+      also the only condition tested that survives a correction for how many
+      conditions were tried.</p>
+      <p>That is 21 independent episodes supporting the gate, not 37 days.
+      Moving a worst case on a sample that size is encouraging, not settled.</p>
     </section>
 
     <section id="rejected">
@@ -483,70 +523,80 @@ function gateRow(ok, label, num, caution){
     <span class="lbl">${label}</span><span class="num">${num ?? ""}</span></div>`;
 }
 
+function actionCard(opts){
+  const {name, chip, act, why, gates, foot} = opts;
+  const nxt = (act.next || []).map(n =>
+    `<div class="nx"><span class="nx-a">→ ${esc(n.to)}</span>
+      <span class="nx-w">${esc(n.when)}</span></div>`).join("");
+  return `<div class="card">
+    <div class="card-h"><span class="nm">${name}</span><span class="vn">${chip}</span></div>
+    <div class="state"><span class="badge b-${act.tone}">${esc(act.action)}</span></div>
+    <p class="why-lg">${esc(why)}</p>
+    <div class="gates">${gates}</div>
+    ${nxt ? `<div class="nextbox"><span class="nx-h">What would change this</span>${nxt}</div>` : ""}
+    <div class="note">${esc(act.note)}${foot || ""}</div>
+  </div>`;
+}
+
 function renderCards(d){
   const out = [];
 
   // --- LPRS ---
   const L = d.lprs, ld = L.decision;
-  if (ld){
-    const tone = ld.mode === "SPXL" ? (ld.entry_ok ? "good" : "warn")
-               : ld.mode === "CASH" ? "warn" : "flat";
-    const mo = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][L.traded_month];
-    out.push(`<div class="card">
-      <div class="card-h"><span class="nm">LPRS rotation</span>
-        <span class="vn" title="Ruleset version, and the month the coming week trades in">ruleset ${L.version} · trades ${mo}</span></div>
-      <div class="state"><span class="badge b-${tone}">${ld.mode}</span>
-        <span class="why">${esc(ld.reason)}${ld.mode === "SPXL"
-          ? " · allocation " + L.ramp_pct + "% → " + L.target_pct + "%" : ""}</span></div>
-      <div class="gates">
-        ${gateRow(ld.trigger, "Standard trigger: F&amp;G ≤ 25 and VIX ≥ 20",
-                  (d.fg.value?.toFixed(0) ?? "—") + " / " + fmtNum(d.vix.last))}
-        ${gateRow(ld.seasonal_trigger, "Seasonal window: Apr or Nov, relaxed", mo)}
-        ${gateRow(ld.stabilized, "Stabilized: VIX below its 10-day high",
-                  fmtNum(d.vix.last) + " vs " + fmtNum(d.vix.high10))}
-        ${gateRow(ld.bull, "Bull: SPY above its 200-day average", fmtPct(d.spy.rel200))}
-        ${gateRow(!ld.standard_cash && !ld.seasonal_cash, "No cash trigger",
-                  ld.standard_cash ? "fired" : "clear", true)}
-      </div>
-      <div class="note">${ld.entry_ok
-        ? "All entry gates pass. The rule adds 2 points of SPXL this week, capped at 40%."
-        : "Entry gates fail, so the allocation is held where it is rather than advanced."}</div>
-    </div>`);
+  if (ld && L.act){
+    const mo = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct",
+                "Nov","Dec"][L.traded_month];
+    const gates = [
+      gateRow(ld.trigger, "Standard trigger: F&G ≤ 25 and VIX ≥ 20",
+              (d.fg.value?.toFixed(0) ?? "—") + " / " + fmtNum(d.vix.last)),
+      gateRow(ld.seasonal_trigger, "Seasonal window: Apr or Nov, relaxed", mo),
+      gateRow(ld.stabilized, "Stabilized: VIX below its 10-day high",
+              fmtNum(d.vix.last) + " vs " + fmtNum(d.vix.high10)),
+      gateRow(ld.bull, "Bull: SPY above its 200-day average", fmtPct(d.spy.rel200)),
+      gateRow(!ld.standard_cash && !ld.seasonal_cash, "No cash trigger",
+              ld.standard_cash ? "fired" : "clear", true),
+    ].join("");
+    out.push(actionCard({
+      name:"LPRS · what to do today", chip:`ruleset ${L.version} · trades ${mo}`,
+      act:L.act, why:L.act.note, gates,
+      foot:` <span class="muted">Run the rule forward from 26 weeks of past
+        signals and it would currently sit in ${esc(L.mode)} at ${L.ramp_pct}%.
+        That is the rule's own state, not a reading of any account.</span>`}));
   }
 
   // --- SVIX ---
   const S = d.svix, sd = S.decision;
-  if (sd){
-    out.push(`<div class="card">
-      <div class="card-h"><span class="nm">SVIX carry gate</span>
-        <span class="vn" title="Ruleset version, and the VIX level the gate arms at">ruleset ${S.version} · arms at VIX ${S.entry_vix}</span></div>
-      <div class="state"><span class="badge b-${TONE[sd.dot]}">${sd.state}</span>
-        <span class="why">${esc(sd.reason).replace(/your/g, "the")}</span></div>
-      <div class="gates">
-        ${gateRow(sd.above, "Trigger: VIX at or above " + S.entry_vix,
-                  fmtNum(sd.vix_prev) + " → " + fmtNum(sd.vix))}
-        ${gateRow(sd.crossed, "Fresh: the cross happened today", sd.crossed ? "today" : "earlier")}
-        ${gateRow(sd.contango, "Curve: VIX3M above spot",
-                  fmtNum(sd.vix3m) + " vs " + fmtNum(sd.vix) + ", " + fmtPct(sd.slope))}
-        ${gateRow(!sd.over_limit, "Limit: VIX below the " + S.risk_limit + " ceiling",
-                  fmtNum(sd.vix), true)}
-      </div>
-      <div class="note">${sd.cell === "limit"
-        ? "This refusal is a declared risk limit, not a measured effect. The data for this cell is thin and favourable; the limit holds on structure, not evidence."
-        : sd.cell === "inverted"
-        ? "An inverted curve is the measured refusal. This is the cell that holds every disaster in the sample."
-        : "Matched cell: " + sd.stats.n + " days, mean " + fmtPct(sd.stats.mean)
-          + ", " + (sd.stats.pos * 100).toFixed(0) + "% positive, worst " + fmtPct(sd.stats.worst) + "."}</div>
-    </div>`);
+  if (sd && S.act){
+    const gates = [
+      gateRow(sd.above, "Trigger: VIX at or above " + S.entry_vix,
+              fmtNum(sd.vix_prev) + " → " + fmtNum(sd.vix)),
+      gateRow(sd.crossed, "Fresh: the cross happened today",
+              sd.crossed ? "today" : "earlier"),
+      gateRow(sd.contango, "Curve: VIX3M above spot",
+              fmtNum(sd.vix3m) + " vs " + fmtNum(sd.vix) + ", " + fmtPct(sd.slope)),
+      gateRow(!sd.over_limit, "Limit: VIX below the " + S.risk_limit + " ceiling",
+              fmtNum(sd.vix), true),
+    ].join("");
+    const why = sd.cell === "inverted"
+      ? "The curve is inverted, so the carry this trade exists to collect is "
+        + "negative. This is the cell that holds every disaster in the sample."
+      : sd.cell === "limit"
+      ? "VIX is past the declared ceiling. That refusal is a judgement call, "
+        + "not a measured effect — the data for this cell is thin and "
+        + "actually favourable."
+      : sd.state === "WAIT"
+      ? "VIX is below the level where this trade has any measured edge. "
+        + "There is nothing to act on."
+      : "Conditions hold, but the entry is only valid on the day VIX crosses up "
+        + "through " + S.entry_vix + ", and that day has passed.";
+    out.push(actionCard({
+      name:"SVIX carry · entry gate",
+      chip:`ruleset ${S.version} · arms at VIX ${S.entry_vix}`,
+      act:S.act, why, gates}));
   }
   $("#cards").innerHTML = out.join("");
 }
 
-const TICKER_DESC = {
-  SPY:"S&P 500 index fund", SPXL:"3x leveraged S&P 500",
-  SVIX:"-1x short VIX futures", SVXY:"-0.5x short VIX futures",
-  UVIX:"+2x long VIX futures", VXX:"+1x long VIX futures",
-  VIXY:"+1x long VIX futures"};
 function renderQuotes(d){
   $("#quotes").innerHTML = d.quotes.map(q => {
     const cls = q.chg === null ? "" : q.chg >= 0 ? "up" : "dn";

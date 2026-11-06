@@ -193,6 +193,103 @@ def replay_mode(px: pd.DataFrame, fg_series, weeks: int = 26):
     return mode, ramp, episode, log[-14:]
 
 
+def lprs_action(dec, vix, vix10h, spy, sma200, fg, vix10h_next=None):
+    """Turn the weekly decision into an instruction, plus what would change it.
+
+    Deliberately stateless. entry_ok, the cash triggers and the gray zone are
+    all computed from market data alone -- none of them consult the carried
+    mode -- so the instruction is valid for a reader who holds nothing and
+    has never seen this page. Only the mode label and the ramp counter ever
+    needed the replay, and neither belongs in the headline.
+    """
+    seas, trig = dec["seasonal_trigger"], dec["trigger"]
+    armed = trig or seas
+
+    if dec["standard_cash"] or dec["seasonal_cash"]:
+        act, tone = "RAISE CASH", "warn"
+        note = "The cash trigger is live: volatility is low and the crowd is greedy."
+    elif dec["entry_ok"]:
+        act, tone = "ACCUMULATE SPXL", "good"
+        note = ("Buy 2 percentage points of SPXL this week, and again each week "
+                "the gates keep passing, to a 40% cap.")
+    elif armed:
+        act, tone = "HOLD", "warn"
+        note = ("A trigger is live but an entry gate failed. Change nothing: "
+                "do not add leverage, do not sell what you have.")
+    elif dec["gray_hold"]:
+        act, tone = "HOLD", "flat"
+        note = ("VIX is in the 15-20 gray zone, too high to sell calls into and "
+                "too low to buy leverage. Change nothing.")
+    else:
+        act, tone = "SELL COVERED CALLS", "good"
+        note = ("The income regime: hold the shares and sell weekly out-of-the-"
+                "money calls against them.")
+
+    # What has to happen for the instruction to change
+    nxt = []
+    if act in ("HOLD",):
+        # The 10-day window rolls forward, so the level that will gate the
+        # NEXT signal is not the one that gated this one. Today's close enters
+        # the window; quoting the stale level sends the reader watching the
+        # wrong number.
+        thr = vix10h_next if vix10h_next else vix10h
+        if armed and not dec["stabilized"] and thr:
+            nxt.append(("ACCUMULATE SPXL",
+                        f"VIX closes below {thr:.2f}, the 10-day high that will "
+                        f"apply at the next signal (now {vix:.2f})"))
+        if trig and not seas and not dec["bull"] and sma200:
+            nxt.append(("ACCUMULATE SPXL",
+                        f"SPY closes above its 200-day average of "
+                        f"{sma200:.2f} (now {spy:.2f})"))
+        if not armed:
+            nxt.append(("SELL COVERED CALLS", "VIX leaves the 15-20 band"))
+    elif act == "ACCUMULATE SPXL":
+        thr2 = vix10h_next if vix10h_next else vix10h
+        nxt.append(("HOLD", f"VIX closes above {thr2:.2f}, making a new 10-day high"
+                    if thr2 else "VIX makes a new 10-day high"))
+        if fg is not None:
+            nxt.append(("SELL COVERED CALLS",
+                        f"Fear & Greed recovers above 45 and VIX falls under 20 "
+                        f"(now {fg:.0f} and {vix:.2f})"))
+    elif act == "SELL COVERED CALLS":
+        if fg is not None:
+            nxt.append(("ACCUMULATE SPXL",
+                        f"Fear & Greed falls to 25 or less with VIX at 20 or more "
+                        f"(now {fg:.0f} and {vix:.2f})"))
+        nxt.append(("RAISE CASH", "VIX drops to 12 with Fear & Greed above 70"))
+    return {"action": act, "tone": tone, "note": note,
+            "next": [{"to": a, "when": w} for a, w in nxt]}
+
+
+def svix_action(dec, entry_vix, limit):
+    """Entry instruction for the carry gate, and what would unlock it.
+
+    The gate only ever decides entries. Every exit rule tested made outcomes
+    worse, so there is deliberately no sell signal here.
+    """
+    if dec["state"] == "ENTRY":
+        return {"action": "ENTER", "tone": "good",
+                "note": ("A fresh cross with the curve paying. This is the one "
+                         "cell in the study that beats doing nothing."),
+                "next": []}
+    need = []
+    if not dec["above"]:
+        need.append(f"VIX reaches {entry_vix:.0f} (now {dec['vix']:.2f})")
+    if not dec["contango"]:
+        gap = dec["vix"] - dec["vix3m"]
+        need.append(f"VIX3M rises above spot VIX, closing a {gap:.2f} point gap "
+                    f"({dec['vix3m']:.2f} vs {dec['vix']:.2f})")
+    if dec["above"] and not dec["crossed"]:
+        need.append(f"a new cross up through {entry_vix:.0f}; today is not one")
+    if dec["over_limit"]:
+        need.append(f"VIX falls back under the {limit:.0f} ceiling "
+                    f"(now {dec['vix']:.2f})")
+    return {"action": "NO ENTRY", "tone": "bad" if dec["cell"] == "inverted" else "flat",
+            "note": ("This gate decides entries only. It never signals a sale, "
+                     "because every exit rule tested made the worst case worse."),
+            "next": [{"to": "ENTER", "when": w} for w in need]}
+
+
 def chart_block(px: pd.DataFrame, cols, n: int, nd: int = 2):
     """Emit every chart series on one shared date axis.
 
@@ -233,7 +330,10 @@ def main() -> int:
     sma200 = float(spy_s.rolling(200).mean().iloc[-1]) if len(spy_s) >= 200 else None
     sma50 = float(spy_s.rolling(50).mean().iloc[-1]) if len(spy_s) >= 50 else None
     vhist = px["^VIX"].dropna()
+    # the gate compares today's close against the 10 sessions BEFORE it
     vix10h = float(vhist.iloc[-11:-1].max()) if len(vhist) > 11 else None
+    # next session's window slides to include today's close
+    vix10h_next = float(vhist.iloc[-10:].max()) if len(vhist) >= 10 else None
 
     svix_dec = svix_signals.decide(vix, vix_prev, v3)
     svix_lines = svix_signals.explain(svix_dec) if svix_dec else []
@@ -265,7 +365,7 @@ def main() -> int:
         "vix": {"last": vix, "prev": vix_prev, "v3m": v3, "v9d": v9,
                 "slope": round(v3 / vix - 1, 5) if vix and v3 else None,
                 "near": round(v9 / vix - 1, 5) if vix and v9 else None,
-                "high10": vix10h},
+                "high10": vix10h, "high10_next": vix10h_next},
         "spy": {"last": spy, "sma200": sma200, "sma50": sma50,
                 "rel200": round(spy / sma200 - 1, 5) if spy and sma200 else None},
         "fg": {"value": fgv, "label": fg_label(fgv),
@@ -277,6 +377,9 @@ def main() -> int:
             "entry_vix": svix_signals.ENTRY_VIX,
             "risk_limit": svix_signals.RISK_LIMIT_VIX,
             "decision": svix_dec,
+            "act": (svix_action(svix_dec, svix_signals.ENTRY_VIX,
+                                svix_signals.RISK_LIMIT_VIX)
+                    if svix_dec else None),
             "lines": [{"text": t, "tone": c} for t, c in svix_lines],
         },
         "lprs": {
@@ -288,6 +391,9 @@ def main() -> int:
             "decision": lprs_dec,
             "target_pct": (lprs_signals.allocation_target(lprs_dec, round(ramp * 100))
                            if lprs_dec else None),
+            "act": (lprs_action(lprs_dec, vix, vix10h, spy, sma200, fgv,
+                                vix10h_next)
+                    if lprs_dec else None),
             "log": log,
         },
         "charts": {},

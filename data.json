@@ -1,9 +1,9 @@
 {
- "generated": "2026-11-06T13:48:17Z",
+ "generated": "2026-11-06T14:00:22Z",
  "market": {
   "open": false,
   "note": "pre-market",
-  "et": "2026-11-06 08:48"
+  "et": "2026-11-06 09:00"
  },
  "asof_bar": "2026-11-05",
  "vix": {
@@ -13,11 +13,12 @@
   "v9d": 32.65999984741211,
   "slope": -0.09333,
   "near": 0.15898,
-  "high10": 21.149999618530273
+  "high10": 21.149999618530273,
+  "high10_next": 28.18000030517578
  },
  "spy": {
   "last": 733.0,
-  "sma200": 727.3875747680664,
+  "sma200": 727.3875772094726,
   "sma50": 765.8280981445313,
   "rel200": 0.00772
  },
@@ -107,6 +108,17 @@
     "sharpe": 0.075
    }
   },
+  "act": {
+   "action": "NO ENTRY",
+   "tone": "bad",
+   "note": "This gate decides entries only. It never signals a sale, because every exit rule tested made the worst case worse.",
+   "next": [
+    {
+     "to": "ENTER",
+     "when": "VIX3M rises above spot VIX, closing a 2.63 point gap (25.55 vs 28.18)"
+    }
+   ]
+  },
   "lines": [
    {
     "text": "\u2713  Trigger  VIX \u2265 25   (16.6 \u2192 28.2)",
@@ -164,6 +176,17 @@
    "gray_hold": false
   },
   "target_pct": 20,
+  "act": {
+   "action": "HOLD",
+   "tone": "warn",
+   "note": "A trigger is live but an entry gate failed. Change nothing: do not add leverage, do not sell what you have.",
+   "next": [
+    {
+     "to": "ACCUMULATE SPXL",
+     "when": "VIX closes below 28.18, the 10-day high that will apply at the next signal (now 28.18)"
+    }
+   ]
+  },
   "log": [
    {
     "d": "2026-07-31",
