@@ -64,6 +64,9 @@ a{color:var(--accent)}
 /* ---------- header ---------- */
 header{position:sticky;top:0;z-index:20;background:var(--panel);
   border-bottom:1px solid var(--rule-2)}
+/* on a phone the bar plus the reading strip is three rows tall; pinning it
+   would eat half the viewport, so let it scroll away */
+@media (max-width:640px){header{position:static}}
 .hbar{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
   padding-block:.7rem}
 .brand{display:flex;align-items:center;gap:.55rem;margin-right:auto}
@@ -181,9 +184,12 @@ caption .cs{display:block;font-family:var(--f-mono);font-weight:400;
 th,td{text-align:right;padding:.42rem .7rem;border-bottom:1px solid var(--rule);
   white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
+/* deliberately not sticky: it would sit under the sticky page header */
 thead th{font-size:.62rem;font-weight:600;letter-spacing:.07em;
   text-transform:uppercase;color:var(--ink-3);background:var(--panel-2);
-  border-bottom:1px solid var(--rule-2);position:sticky;top:0}
+  border-bottom:1px solid var(--rule-2)}
+th.wide,td.wide{text-align:left;white-space:normal;min-width:16rem}
+td.wide{color:var(--ink-3)}
 tbody tr:last-child td{border-bottom:0}
 tr.hi td{background:var(--warn-bg)}
 tr.hi td:first-child{font-weight:600}
@@ -305,7 +311,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       <div class="scroll"><table id="t-rej"><caption>Rejected filters
         <span class="cs">All measured on the same sample and horizon as the gate above</span></caption>
         <thead><tr><th>Filter</th><th>Days</th><th>Episodes</th><th>Mean</th>
-          <th>Worst</th><th>Mean/sd</th><th>Why it was dropped</th></tr></thead>
+          <th>Worst</th><th>Mean/sd</th><th class="wide">Why it was dropped</th></tr></thead>
         <tbody></tbody></table></div>
       <p><strong>Exit rules were the biggest failure.</strong> A stop at
       &minus;15%, a trailing stop at &minus;12%, and exiting when the curve
@@ -645,7 +651,7 @@ function renderResearch(R){
   $("#t-rej tbody").innerHTML = R.rejected.map(c =>
     `<tr><td>${esc(c.name)}</td><td>${c.n}</td><td>${c.episodes}</td>
      <td>${fmtPct(c.mean)}</td><td>${fmtPct(c.worst)}</td>
-     <td>${c.sharpe.toFixed(2)}</td><td style="text-align:left;white-space:normal;color:var(--ink-3)">${esc(c.note)}</td></tr>`).join("");
+     <td>${c.sharpe.toFixed(2)}</td><td class="wide">${esc(c.note)}</td></tr>`).join("");
 
   const D = R.drag;
   $("#drag-cap").textContent =
