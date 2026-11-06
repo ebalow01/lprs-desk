@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LPRS Desk</title>
+<meta name="description" content="Live signal state and the evidence behind the LPRS rotation and SVIX carry rules.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232a78d6'/%3E%3Cpath d='M6 22l6-8 5 5 9-12' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: a fixed instrument panel in sans+mono, then the research below it
+   in serif. The typeface switch is the boundary between live and historical. */
+:root{
+  --bg:#eef0f3; --panel:#ffffff; --panel-2:#f6f7f9; --sunk:#e4e7ec;
+  --ink:#14161a; --ink-2:#4b5059; --ink-3:#7a808b;
+  --rule:#d7dae0; --rule-2:#bfc4cd;
+  --good:#0f7f58; --warn:#b4720a; --bad:#c0362b; --flat:#7a808b;
+  --good-bg:rgba(15,127,88,.10); --warn-bg:rgba(180,114,10,.12);
+  --bad-bg:rgba(192,54,43,.10); --flat-bg:rgba(122,128,139,.10);
+  --spy:#2a78d6; --svix:#eb6834; --accent:#2a78d6;
+  --f-ui:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --f-read:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gutr:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101216; --panel:#191c21; --panel-2:#1f232a; --sunk:#14171b;
+  --ink:#f0efec; --ink-2:#b2b8c2; --ink-3:#828996;
+  --rule:#2b2f37; --rule-2:#3a3f49;
+  --good:#3fbd8a; --warn:#e0a128; --bad:#ef7063; --flat:#828996;
+  --good-bg:rgba(63,189,138,.14); --warn-bg:rgba(224,161,40,.15);
+  --bad-bg:rgba(239,112,99,.14); --flat-bg:rgba(130,137,150,.14);
+  --spy:#3987e5; --svix:#d95926; --accent:#3987e5;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#101216; --panel:#191c21; --panel-2:#1f232a; --sunk:#14171b;
+  --ink:#f0efec; --ink-2:#b2b8c2; --ink-3:#828996;
+  --rule:#2b2f37; --rule-2:#3a3f49;
+  --good:#3fbd8a; --warn:#e0a128; --bad:#ef7063; --flat:#828996;
+  --good-bg:rgba(63,189,138,.14); --warn-bg:rgba(224,161,40,.15);
+  --bad-bg:rgba(239,112,99,.14); --flat-bg:rgba(130,137,150,.14);
+  --spy:#3987e5; --svix:#d95926; --accent:#3987e5;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:68rem;margin:0 auto;padding-left:var(--gut);
+  padding-right:var(--gutr)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.25rem,3vw,1.5rem);font-weight:700}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:var(--panel);
+  border-bottom:1px solid var(--rule-2)}
+.hbar{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+  padding-block:.7rem}
+.brand{display:flex;align-items:center;gap:.55rem;margin-right:auto}
+.logo{width:1.45rem;height:1.45rem;border-radius:.35rem;background:var(--accent);
+  display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:1rem;height:1rem;display:block}
+.sub{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);
+  letter-spacing:.04em}
+.live{display:flex;align-items:center;gap:.4rem;font-family:var(--f-mono);
+  font-size:.7rem;color:var(--ink-2);padding:.22rem .5rem;border-radius:999px;
+  border:1px solid var(--rule-2);background:var(--panel-2)}
+.pulse{width:.45rem;height:.45rem;border-radius:50%;background:var(--flat);
+  flex:0 0 auto}
+.pulse.on{background:var(--good);box-shadow:0 0 0 0 var(--good);
+  animation:p 2.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(63,189,138,.5)}
+  70%{box-shadow:0 0 0 .4rem rgba(63,189,138,0)}
+  100%{box-shadow:0 0 0 0 rgba(63,189,138,0)}}
+@media (prefers-reduced-motion:reduce){.pulse.on{animation:none}}
+.tbtn{font:inherit;font-size:.72rem;font-family:var(--f-mono);cursor:pointer;
+  background:var(--panel-2);color:var(--ink-2);border:1px solid var(--rule-2);
+  border-radius:999px;padding:.22rem .6rem}
+.tbtn:hover{color:var(--ink);border-color:var(--ink-3)}
+.tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* strip of live readings */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.2rem,1fr));
+  gap:1px;background:var(--rule);border-top:1px solid var(--rule)}
+.cellv{background:var(--panel-2);padding:.5rem .7rem .6rem;min-width:0}
+.cellv .k{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);display:block}
+.cellv .v{font-family:var(--f-mono);font-size:1.02rem;font-weight:600;
+  letter-spacing:-.02em;margin-top:.15rem;display:block}
+.cellv .d{font-family:var(--f-mono);font-size:.66rem;color:var(--ink-3)}
+
+/* ---------- signal cards ---------- */
+main{padding-block:1.4rem 4rem;display:flex;flex-direction:column;gap:1.4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));
+  gap:1rem}
+.card{background:var(--panel);border:1px solid var(--rule);min-width:0;
+  display:flex;flex-direction:column}
+.card-h{display:flex;align-items:baseline;gap:.6rem;padding:.85rem .95rem .2rem}
+.card-h .nm{font-weight:700;font-size:.95rem}
+.card-h .vn{font-family:var(--f-mono);font-size:.66rem;color:var(--ink-3);
+  margin-left:auto}
+.state{display:flex;align-items:center;gap:.6rem;padding:.4rem .95rem .7rem}
+.badge{font-family:var(--f-mono);font-size:1.3rem;font-weight:600;
+  letter-spacing:-.02em;padding:.1rem .55rem;border-radius:.3rem}
+.b-good{color:var(--good);background:var(--good-bg)}
+.b-warn{color:var(--warn);background:var(--warn-bg)}
+.b-bad{color:var(--bad);background:var(--bad-bg)}
+.b-flat{color:var(--flat);background:var(--flat-bg)}
+.why{font-size:.86rem;color:var(--ink-2);min-width:0}
+.gates{border-top:1px solid var(--rule);padding:.6rem .95rem .8rem;
+  display:flex;flex-direction:column;gap:.3rem;margin-top:auto}
+.gate{display:grid;grid-template-columns:1rem 1fr auto;gap:.5rem;
+  align-items:baseline;font-family:var(--f-mono);font-size:.74rem}
+.gate .m{font-weight:600}
+.gate .lbl{color:var(--ink-2);min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.gate .num{color:var(--ink-3)}
+.ok{color:var(--good)} .no{color:var(--bad)} .cau{color:var(--warn)}
+.note{padding:.55rem .95rem .8rem;font-size:.78rem;color:var(--ink-3);
+  border-top:1px solid var(--rule);font-family:var(--f-mono);line-height:1.45}
+
+/* ---------- quotes ---------- */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.q{background:var(--panel);padding:.5rem .65rem .6rem;min-width:0}
+.q .t{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);
+  letter-spacing:.05em}
+.q .p{font-family:var(--f-mono);font-size:.92rem;font-weight:600;
+  display:block;margin-top:.1rem}
+.q .c{font-family:var(--f-mono);font-size:.72rem}
+.up{color:var(--good)} .dn{color:var(--bad)}
+
+/* ---------- charts ---------- */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(22rem,1fr));
+  gap:1rem}
+figure{margin:0;background:var(--panel);border:1px solid var(--rule);
+  padding:.8rem .85rem .6rem;min-width:0}
+.fh{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;
+  margin-bottom:.55rem}
+.ft{font-weight:600;font-size:.88rem}
+.fs{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3)}
+.lg{display:flex;gap:.8rem;margin-left:auto;flex-wrap:wrap}
+.lgi{display:flex;align-items:center;gap:.33rem;font-family:var(--f-mono);
+  font-size:.7rem;color:var(--ink-2)}
+.sw{width:.5rem;height:.5rem;border-radius:50%;flex:0 0 auto}
+.plot{position:relative}
+svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;
+  background:var(--panel);border:1px solid var(--rule-2);padding:.35rem .55rem;
+  font-family:var(--f-mono);font-size:.7rem;line-height:1.45;white-space:nowrap;
+  z-index:5;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+
+/* ---------- research ---------- */
+.research{font-family:var(--f-read);font-size:16.5px;line-height:1.62;
+  display:flex;flex-direction:column;gap:2.4rem;margin-top:1.2rem}
+.research section{scroll-margin-top:7rem}
+.eyebrow{font-family:var(--f-ui);font-size:.66rem;font-weight:700;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--accent);
+  display:block;margin-bottom:.45rem}
+.research h2{font-family:var(--f-ui)}
+.research p{max-width:38rem;margin-top:.9rem;color:var(--ink-2)}
+.research p strong{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto;margin-top:1.1rem;border:1px solid var(--rule);
+  background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-family:var(--f-mono);
+  font-size:.76rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-family:var(--f-ui);font-weight:600;font-size:.9rem;
+  padding:.75rem .8rem .3rem;color:var(--ink)}
+caption .cs{display:block;font-family:var(--f-mono);font-weight:400;
+  font-size:.69rem;color:var(--ink-3);margin-top:.22rem;line-height:1.45}
+th,td{text-align:right;padding:.42rem .7rem;border-bottom:1px solid var(--rule);
+  white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.62rem;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-3);background:var(--panel-2);
+  border-bottom:1px solid var(--rule-2);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+tr.hi td{background:var(--warn-bg)}
+tr.hi td:first-child{font-weight:600}
+tr.dim td{color:var(--ink-3)}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0;
+  font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);line-height:1.7;
+  max-width:46rem}
+.err{background:var(--bad-bg);border:1px solid var(--bad);color:var(--ink);
+  padding:.7rem .9rem;font-family:var(--f-mono);font-size:.78rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hbar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 22l6-8 5 5 9-12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>
+        <h1>LPRS Desk</h1>
+        <span class="sub" id="sub">loading…</span>
+      </span>
+    </div>
+    <span class="live"><span class="pulse" id="pulse"></span><span id="mkt">—</span></span>
+    <button class="tbtn" id="theme" type="button">theme</button>
+  </div>
+  <div class="wrap" style="padding-left:0;padding-right:0">
+    <div class="strip" id="strip"></div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+  <div class="err" id="err" hidden></div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="quotes" id="quotes"></div>
+
+  <div class="figs">
+    <figure>
+      <div class="fh"><span class="ft">VIX and the 3-month curve</span>
+        <span class="fs">180 sessions</span>
+        <span class="lg">
+          <span class="lgi"><span class="sw" style="background:var(--svix)"></span>VIX</span>
+          <span class="lgi"><span class="sw" style="background:var(--spy)"></span>VIX3M</span>
+        </span></div>
+      <div class="plot"><svg id="c1" viewBox="0 0 560 250" role="img"
+        aria-label="Spot VIX against 3-month VIX over the last 180 sessions."></svg>
+        <div class="tip" id="t1"></div></div>
+    </figure>
+    <figure>
+      <div class="fh"><span class="ft">SVIX against SPY</span>
+        <span class="fs">rebased to 100</span>
+        <span class="lg">
+          <span class="lgi"><span class="sw" style="background:var(--svix)"></span>SVIX</span>
+          <span class="lgi"><span class="sw" style="background:var(--spy)"></span>SPY</span>
+        </span></div>
+      <div class="plot"><svg id="c2" viewBox="0 0 560 250" role="img"
+        aria-label="SVIX against SPY, rebased to 100 over the last 180 sessions."></svg>
+        <div class="tip" id="t2"></div></div>
+    </figure>
+  </div>
+
+  <div class="research">
+
+    <section id="how">
+      <span class="eyebrow">How it works</span>
+      <h2>Two rules, one page</h2>
+      <p><strong>LPRS</strong> is a weekly rotation between covered calls, leveraged
+      SPXL, and cash. It reads Fear &amp; Greed and VIX every Friday and sets next
+      week's mode. <strong>SVIX</strong> is a short-volatility carry gate: it only
+      goes green on a fresh VIX cross above 25 with the futures curve still
+      sloping upward.</p>
+      <p>Everything below the fold is the evidence. The live panel above is
+      what the rules say right now, recomputed every 15 minutes while the market
+      is open. Nothing here is a position — it is the rule's output, not a
+      record of what is held.</p>
+      <div class="scroll"><table id="lprs-rules"><caption>LPRS v5 decision order
+        <span class="cs">Evaluated each Friday on the month of the week being traded, not the signal date</span></caption>
+        <thead><tr><th>Order</th><th>Condition</th><th>Mode</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>F&amp;G &le; 25 and VIX &ge; 20</td><td>SPXL</td></tr>
+          <tr class="hi"><td>2</td><td>April or November and (F&amp;G &le; 45 or VIX &ge; 20)</td><td>SPXL, relaxed window</td></tr>
+          <tr><td>3</td><td>VIX &le; 12 and F&amp;G &ge; 70</td><td>CASH</td></tr>
+          <tr><td>4</td><td>VIX between 15 and 20</td><td>hold current, gray zone</td></tr>
+          <tr><td>5</td><td>otherwise</td><td>CC, sell covered calls</td></tr>
+        </tbody></table></div>
+      <p>Two gates sit on top of any SPXL entry. <strong>Stabilized</strong>
+      requires VIX to be below its own 10-day high, so the rule never adds
+      leverage while volatility is still making new highs. <strong>Bull</strong>
+      requires SPY above its 200-day average. Entry ramps from 20% and steps up
+      2 points a week to a 40% cap, and only while the gates keep passing.</p>
+    </section>
+
+    <section id="gate">
+      <span class="eyebrow">The SVIX gate</span>
+      <h2>The futures curve is the only filter that earns its place</h2>
+      <p>Measured on 4-week forward returns from every day VIX closed at or above
+      25, using actual SVIX since its 2022 inception and a calibrated &minus;1x
+      VIXY proxy before that.</p>
+      <div class="scroll"><table id="t-gate"><caption>What each cell returned
+        <span class="cs" id="gate-cap"></span></caption>
+        <thead><tr><th>Cell</th><th>Days</th><th>Episodes</th><th>Mean</th>
+          <th>Median</th><th>Positive</th><th>Worst</th><th>Mean/sd</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p>The gate's job is the tail, not the average. Requiring the curve to
+      slope upward takes the worst 4-week outcome from roughly &minus;75% to
+      roughly &minus;20%, and it is the only condition tested that survives a
+      correction for how many conditions were tested.</p>
+    </section>
+
+    <section id="rejected">
+      <span class="eyebrow">Negative results</span>
+      <h2>What was tested and thrown out</h2>
+      <p>These are kept on the page on purpose. The expensive mistake in this
+      kind of work is re-discovering an idea that already failed, so the
+      failures are recorded with the same care as the one that worked.</p>
+      <div class="scroll"><table id="t-rej"><caption>Rejected filters
+        <span class="cs">All measured on the same sample and horizon as the gate above</span></caption>
+        <thead><tr><th>Filter</th><th>Days</th><th>Episodes</th><th>Mean</th>
+          <th>Worst</th><th>Mean/sd</th><th>Why it was dropped</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p><strong>Exit rules were the biggest failure.</strong> A stop at
+      &minus;15%, a trailing stop at &minus;12%, and exiting when the curve
+      inverts all made the worst case worse, moving it from &minus;20% to
+      &minus;35%. Short volatility reverts faster than a stop can respect, so
+      the stop sells the bottom of a drawdown the position recovers from inside
+      the month. The holding period stays at 21 sessions for the same reason:
+      annualized return is flat across every horizon from 5 to 63 days, but the
+      worst episode degrades badly past 30.</p>
+      <p><strong>A trend filter looked best of all and was the most misleading.</strong>
+      Requiring SPY above its 200-day average lifted the day-level mean from
+      +8.4% to +11.1%. At episode level it introduced the only losing episode in
+      the sample. The day-level gain was overlapping windows reweighting
+      episodes, not an edge.</p>
+    </section>
+
+    <section id="risk">
+      <span class="eyebrow">Structural risk</span>
+      <h2>Carry grows with the curve, drag grows with the square of volatility</h2>
+      <p>For any daily-reset fund, long-run growth is roughly the arithmetic
+      return minus half the variance. That is arithmetic, not a finding, so it
+      cannot be hedged or timed. It matters because the two terms scale
+      differently and move against each other.</p>
+      <div class="scroll"><table id="t-drag"><caption>SVIX by its own realized volatility
+        <span class="cs" id="drag-cap"></span></caption>
+        <thead><tr><th>Fund volatility</th><th>Share of days</th><th>Curve slope</th>
+          <th>Carry</th><th>Drag</th><th>Net</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p id="drag-note"></p>
+    </section>
+
+    <section id="dd">
+      <span class="eyebrow">The tail</span>
+      <h2>Deep short-vol drawdowns do not fill</h2>
+      <div class="scroll"><table id="t-dd"><caption>Drops of 30% or more from an all-time closing high
+        <span class="cs">Shallow holes heal; the deep ones have never recovered</span></caption>
+        <thead><tr><th>Fund</th><th>Peak</th><th>Drop</th><th>Trough</th>
+          <th>Gain needed</th><th>Recovered</th></tr></thead>
+        <tbody></tbody></table></div>
+      <div class="scroll"><table id="t-vol18"><caption>February 2018, day by day
+        <span class="cs">VIXY is +1x the same futures index SVXY was short, so its column is what the index did</span></caption>
+        <thead><tr><th>Date</th><th>VIX</th><th>The index</th><th>SVXY</th>
+          <th>A true &minus;1x</th><th>Gap</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p>On 6 February 2018 SVXY lost 83% on a day its own index fell 3.2%. A
+      fund delivering exactly what it advertised would have made money. The
+      damage happened after the value was struck the previous afternoon, when
+      VIX futures roughly doubled in thin trading and the fund had to cover into
+      the spike. Every other day that fortnight tracked within a few points.</p>
+    </section>
+
+    <section id="life">
+      <span class="eyebrow">For scale</span>
+      <h2>Both sides of the same trade</h2>
+      <div class="scroll"><table id="t-life"><caption>Identical window, every fund
+        <span class="cs" id="life-cap"></span></caption>
+        <thead><tr><th>Fund</th><th>Total</th><th>Annualized</th>
+          <th>Volatility</th><th>Max drawdown</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p>Short volatility is not a scam — the curve has sloped upward on about
+      89% of days since 2006, and someone collects that. But over the only
+      window where SVIX actually exists, it returned less than SPY with roughly
+      four times the volatility. The premium is real, and that is exactly what
+      makes it hard to hold sensibly.</p>
+    </section>
+
+  </div>
+
+  <footer>
+    <p id="foot-src"></p>
+    <p>Market data from Yahoo Finance via yfinance; Fear &amp; Greed from the
+    whit3rabbit daily CSV; 3-month T-bill from FRED. Returns use adjusted
+    closes. Drawdowns are close-to-close, which understates intraday damage.
+    Episode counts collapse observations within 21 sessions of each other,
+    because overlapping 4-week windows are not independent.</p>
+    <p>This page reports what two mechanical rules say about current market
+    conditions. It holds no position data and is not advice.</p>
+  </footer>
+</main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmtPct = (v, d=1) => v === null || v === undefined ? "—"
+  : (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(d) + "%";
+const fmtNum = (v, d=2) => v === null || v === undefined ? "—" : v.toFixed(d);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+try{ const t = localStorage.getItem("lprs-theme"); if(t) root.dataset.theme = t; }catch(e){}
+$("#theme").addEventListener("click", () => {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const cur = root.dataset.theme || (dark ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try{ localStorage.setItem("lprs-theme", next); }catch(e){}
+  if (STATE.data) drawAll();
+});
+
+const STATE = {data:null, research:null};
+
+/* ---------- rendering ---------- */
+const TONE = {GREEN:"good", AMBER:"warn", RED:"bad", FLAT:"flat",
+              good:"good", warn:"warn", bad:"bad"};
+
+function renderHeader(d){
+  const m = d.market;
+  $("#pulse").classList.toggle("on", !!m.open);
+  $("#mkt").textContent = (m.open ? "market open" : "closed · " + m.note)
+    + " · " + m.et + " ET";
+  const t = new Date(d.generated);
+  $("#sub").textContent = "data as of " + d.asof_bar + " · refreshed "
+    + t.toISOString().slice(11,16) + "Z";
+
+  const v = d.vix, s = d.spy;
+  const slopeTone = v.slope === null ? "" : (v.slope > 0 ? "ok" : "no");
+  const cells = [
+    ["VIX", fmtNum(v.last), v.prev ? fmtPct(v.last / v.prev - 1) + " d/d" : ""],
+    ["VIX3M", fmtNum(v.v3m), "3-month"],
+    ["Curve", fmtPct(v.slope), v.slope > 0 ? "contango" : "inverted", slopeTone],
+    ["VIX9D", fmtNum(v.v9d), "near term"],
+    ["SPY", fmtNum(s.last), s.rel200 === null ? "" : fmtPct(s.rel200) + " vs 200d"],
+    ["Fear &amp; Greed", d.fg.value === null ? "—" : d.fg.value.toFixed(0), d.fg.label],
+    ["3-mo T-bill", d.rf ? d.rf.value.toFixed(2) + "%" : "—", d.rf ? d.rf.asof : ""],
+  ];
+  $("#strip").innerHTML = cells.map(([k, val, sub, tone]) =>
+    `<div class="cellv"><span class="k">${k}</span>
+     <span class="v ${tone || ""}">${val}</span>
+     <span class="d">${sub || ""}</span></div>`).join("");
+}
+
+function gateRow(ok, label, num, caution){
+  const cls = ok ? "ok" : (caution ? "cau" : "no");
+  const mark = ok ? "✓" : "✗";
+  return `<div class="gate"><span class="m ${cls}">${mark}</span>
+    <span class="lbl">${label}</span><span class="num">${num ?? ""}</span></div>`;
+}
+
+function renderCards(d){
+  const out = [];
+
+  // --- LPRS ---
+  const L = d.lprs, ld = L.decision;
+  if (ld){
+    const tone = ld.mode === "SPXL" ? (ld.entry_ok ? "good" : "warn")
+               : ld.mode === "CASH" ? "warn" : "flat";
+    const mo = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][L.traded_month];
+    out.push(`<div class="card">
+      <div class="card-h"><span class="nm">LPRS rotation</span>
+        <span class="vn">${L.version} · trading ${mo}</span></div>
+      <div class="state"><span class="badge b-${tone}">${ld.mode}</span>
+        <span class="why">${esc(ld.reason)}${ld.mode === "SPXL"
+          ? " · allocation " + L.ramp_pct + "% → " + L.target_pct + "%" : ""}</span></div>
+      <div class="gates">
+        ${gateRow(ld.trigger, "Standard trigger: F&amp;G ≤ 25 and VIX ≥ 20",
+                  (d.fg.value?.toFixed(0) ?? "—") + " / " + fmtNum(d.vix.last))}
+        ${gateRow(ld.seasonal_trigger, "Seasonal window: Apr or Nov, relaxed", mo)}
+        ${gateRow(ld.stabilized, "Stabilized: VIX below its 10-day high",
+                  fmtNum(d.vix.last) + " vs " + fmtNum(d.vix.high10))}
+        ${gateRow(ld.bull, "Bull: SPY above its 200-day average", fmtPct(d.spy.rel200))}
+        ${gateRow(!ld.standard_cash && !ld.seasonal_cash, "No cash trigger",
+                  ld.standard_cash ? "fired" : "clear", true)}
+      </div>
+      <div class="note">${ld.entry_ok
+        ? "All entry gates pass. The rule adds 2 points of SPXL this week, capped at 40%."
+        : "Entry gates fail, so the allocation is held where it is rather than advanced."}</div>
+    </div>`);
+  }
+
+  // --- SVIX ---
+  const S = d.svix, sd = S.decision;
+  if (sd){
+    out.push(`<div class="card">
+      <div class="card-h"><span class="nm">SVIX carry gate</span>
+        <span class="vn">${S.version} · trigger ${S.entry_vix}</span></div>
+      <div class="state"><span class="badge b-${TONE[sd.dot]}">${sd.state}</span>
+        <span class="why">${esc(sd.reason)}</span></div>
+      <div class="gates">
+        ${gateRow(sd.above, "Trigger: VIX at or above " + S.entry_vix,
+                  fmtNum(sd.vix_prev) + " → " + fmtNum(sd.vix))}
+        ${gateRow(sd.crossed, "Fresh: the cross happened today", sd.crossed ? "today" : "earlier")}
+        ${gateRow(sd.contango, "Curve: VIX3M above spot",
+                  fmtNum(sd.vix3m) + " vs " + fmtNum(sd.vix) + ", " + fmtPct(sd.slope))}
+        ${gateRow(!sd.over_limit, "Limit: VIX below your " + S.risk_limit + " ceiling",
+                  fmtNum(sd.vix), true)}
+      </div>
+      <div class="note">${sd.cell === "limit"
+        ? "This refusal is a declared risk limit, not a measured effect. The data for this cell is thin and favourable; the limit holds on structure."
+        : sd.cell === "inverted"
+        ? "An inverted curve is the measured refusal. This is the cell that holds every disaster in the sample."
+        : "Matched cell: " + sd.stats.n + " days, mean " + fmtPct(sd.stats.mean)
+          + ", " + (sd.stats.pos * 100).toFixed(0) + "% positive, worst " + fmtPct(sd.stats.worst) + "."}</div>
+    </div>`);
+  }
+  $("#cards").innerHTML = out.join("");
+}
+
+function renderQuotes(d){
+  $("#quotes").innerHTML = d.quotes.map(q => {
+    const cls = q.chg === null ? "" : q.chg >= 0 ? "up" : "dn";
+    const sign = q.chg === null ? "" : q.chg >= 0 ? "+" : "−";
+    return `<div class="q"><span class="t">${q.t}${q.stale ? " · stale" : ""}</span>
+      <span class="p">${q.px.toFixed(2)}</span>
+      <span class="c ${cls}">${q.chg === null ? "—"
+        : sign + Math.abs(q.chg).toFixed(2) + "%"}</span></div>`;
+  }).join("");
+}
+
+/* ---------- charts ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function css(k){ return getComputedStyle(root).getPropertyValue(k).trim(); }
+
+function lineChart(svgId, tipId, series, opts){
+  const svg = document.getElementById(svgId), tip = document.getElementById(tipId);
+  svg.textContent = "";
+  const W = 560, H = 250, M = {t:14, r:48, b:24, l:40};
+  const iw = W - M.l - M.r, ih = H - M.t - M.b;
+  const live = series.filter(s => s.pts && s.pts.length);
+  if (!live.length) return;
+  // Key on dates, not array position: the series are not guaranteed to cover
+  // exactly the same sessions, and pairing them by index would read one
+  // ticker's value against another ticker's day.
+  live.forEach(s => { s.by = new Map(s.pts.map(p => [p.d, p.v])); });
+  const dates = [...new Set(live.flatMap(s => s.pts.map(p => p.d)))].sort();
+  const xs = dates.map(d => new Date(d + "T00:00:00").getTime());
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const all = live.flatMap(s => s.pts.map(p => p.v));
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.10 || 1;
+  lo -= pad; hi += pad;
+  const X = t => M.l + (t - x0) / (x1 - x0 || 1) * iw;
+  const Y = v => M.t + ih - (v - lo) / (hi - lo || 1) * ih;
+  const el = (n, a) => { const e = document.createElementNS(NS, n);
+    for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  const txt = (s, a) => { const e = el("text", a); e.textContent = s; return e; };
+
+  const ink3 = css("--ink-3"), rule = css("--rule"), panel = css("--panel");
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++){
+    const v = lo + (hi - lo) * i / ticks;
+    el("line", {x1:M.l, x2:M.l+iw, y1:Y(v), y2:Y(v), stroke:rule, "stroke-width":1});
+    txt(v.toFixed(opts.dp ?? 0), {x:M.l-7, y:Y(v)+3.5, "text-anchor":"end",
+      fill:ink3, "font-family":"var(--f-mono)", "font-size":"9.5"});
+  }
+  // month ticks
+  let lastMo = -1;
+  dates.forEach((dstr, i) => {
+    const dt = new Date(dstr + "T00:00:00");
+    if (dt.getMonth() !== lastMo){
+      lastMo = dt.getMonth();
+      if (i > 4)
+        txt(dt.toLocaleDateString("en-US", {month:"short"}),
+          {x:X(xs[i]), y:M.t+ih+15, "text-anchor":"middle", fill:ink3,
+           "font-family":"var(--f-mono)", "font-size":"9.5"});
+    }
+  });
+
+  live.forEach(s => {
+    const d = s.pts.map((p, i) =>
+      (i ? "L" : "M") + X(new Date(p.d+"T00:00:00").getTime()).toFixed(1)
+      + " " + Y(p.v).toFixed(1)).join(" ");
+    el("path", {d, fill:"none", stroke:css(s.color), "stroke-width":1.8,
+      "stroke-linejoin":"round", "stroke-linecap":"round"});
+    const lp = s.pts[s.pts.length-1];
+    el("circle", {cx:X(x1), cy:Y(lp.v), r:3.4, fill:css(s.color),
+      stroke:panel, "stroke-width":1.6});
+    txt(lp.v.toFixed(opts.dp ?? 0), {x:X(x1)+7, y:Y(lp.v)+3.4,
+      fill:css(s.color), "font-family":"var(--f-mono)", "font-size":"10",
+      "font-weight":"600"});
+  });
+
+  const cross = el("line", {x1:0, x2:0, y1:M.t, y2:M.t+ih, stroke:ink3,
+    "stroke-width":1, "stroke-dasharray":"2 3", opacity:0});
+  const hit = el("rect", {x:M.l, y:M.t, width:iw, height:ih, fill:"transparent",
+    style:"cursor:crosshair"});
+  hit.addEventListener("pointermove", ev => {
+    const r = svg.getBoundingClientRect();
+    const t = x0 + ((ev.clientX - r.left) / r.width * W - M.l) / iw * (x1 - x0);
+    let bi = 0, bd = Infinity;
+    xs.forEach((v, i) => { const dd = Math.abs(v-t); if (dd < bd){ bd = dd; bi = i; } });
+    cross.setAttribute("x1", X(xs[bi])); cross.setAttribute("x2", X(xs[bi]));
+    cross.setAttribute("opacity", 1);
+    const dkey = dates[bi];
+    tip.innerHTML = dkey + live.map(s => {
+      const v = s.by.get(dkey);
+      return `<br><b style="color:${css(s.color)}">${s.name}</b> `
+        + (v === undefined ? "—" : v.toFixed(opts.dp ?? 0));
+    }).join("");
+    tip.style.opacity = 1;
+    const sc = r.width / W;
+    let left = X(xs[bi]) * sc + 12;
+    if (left + tip.offsetWidth > r.width - 4) left = X(xs[bi]) * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(2, left) + "px";
+    tip.style.top = "6px";
+  });
+  hit.addEventListener("pointerleave", () => {
+    cross.setAttribute("opacity", 0); tip.style.opacity = 0;
+  });
+}
+
+function rebase(pts){
+  if (!pts || !pts.length) return [];
+  const b = pts[0].v;
+  return pts.map(p => ({d:p.d, v: p.v / b * 100}));
+}
+
+function drawAll(){
+  const c = STATE.data.charts;
+  lineChart("c1", "t1", [
+    {name:"VIX", pts:c.vix, color:"--svix"},
+    {name:"VIX3M", pts:c.vix3m, color:"--spy"}], {dp:1});
+  lineChart("c2", "t2", [
+    {name:"SVIX", pts:rebase(c.svix), color:"--svix"},
+    {name:"SPY", pts:rebase(c.spy), color:"--spy"}], {dp:0});
+}
+
+/* ---------- research tables ---------- */
+function renderResearch(R){
+  const G = R.gate;
+  $("#gate-cap").textContent =
+    `${R.sample.start} to ${R.sample.end} · ${R.sample.horizon}-session forward returns `
+    + `· proxy fit slope ${R.calibration.slope}, R² ${R.calibration.r2}`;
+  const rows = [
+    ["Fresh cross >25, curve up", G.entry, true],
+    ["Any day >25, curve up", G.armed, false],
+    ["Any day >25, curve inverted", G.inverted, false],
+    ["Any day >25, no curve gate", G.no_gate, false],
+    ["Any day at all", G.bench, false],
+  ];
+  $("#t-gate tbody").innerHTML = rows.filter(([, c]) => c && c.n).map(([n, c, hi]) =>
+    `<tr class="${hi ? "hi" : ""}"><td>${n}</td><td>${c.n}</td><td>${c.episodes}</td>
+     <td>${fmtPct(c.mean)}</td><td>${fmtPct(c.median)}</td>
+     <td>${(c.pos*100).toFixed(0)}%</td><td>${fmtPct(c.worst)}</td>
+     <td>${c.sharpe.toFixed(2)}</td></tr>`).join("");
+
+  $("#t-rej tbody").innerHTML = R.rejected.map(c =>
+    `<tr><td>${esc(c.name)}</td><td>${c.n}</td><td>${c.episodes}</td>
+     <td>${fmtPct(c.mean)}</td><td>${fmtPct(c.worst)}</td>
+     <td>${c.sharpe.toFixed(2)}</td><td style="text-align:left;white-space:normal;color:var(--ink-3)">${esc(c.note)}</td></tr>`).join("");
+
+  const D = R.drag;
+  $("#drag-cap").textContent =
+    `Correlation between the fund's volatility and the curve slope: ${D.corr_vol_slope}`;
+  $("#t-drag tbody").innerHTML = D.buckets.map(b =>
+    `<tr class="${b.net < 0 ? "hi" : ""}"><td>${b.band}</td>
+     <td>${(b.share*100).toFixed(1)}%</td><td>${fmtPct(b.slope)}</td>
+     <td>${fmtPct(b.arith)}</td><td>${fmtPct(b.drag)}</td>
+     <td><b>${fmtPct(b.net)}</b></td></tr>`).join("");
+  $("#drag-note").innerHTML =
+    `Below 60% volatility the fund earns a steady low-teens return. Above 80% it `
+    + `destroys capital, and it is in that state a meaningful share of the time. `
+    + `Setting the drag equal to the full-sample arithmetic return of `
+    + `<strong>${fmtPct(D.arith)}</strong> gives a breakeven volatility of `
+    + `<strong>${(D.breakeven_vol*100).toFixed(0)}%</strong> — above that line SVIX `
+    + `loses money while collecting positive carry every single day. It has been `
+    + `above it on <strong>${(D.share_above*100).toFixed(0)}%</strong> of days. The two `
+    + `terms also move against each other: when the fund gets volatile the curve `
+    + `flattens, so carry shrinks exactly when drag grows.`;
+
+  const ddRows = [];
+  for (const [t, list] of Object.entries(R.drawdowns))
+    list.forEach(x => ddRows.push([t, x]));
+  ddRows.sort((a, b) => a[1].drop - b[1].drop);
+  $("#t-dd tbody").innerHTML = ddRows.slice(0, 9).map(([t, x]) =>
+    `<tr class="${x.recovered ? (t === "SPY" ? "dim" : "") : "hi"}">
+     <td>${t}</td><td>${x.peak}</td><td>${fmtPct(x.drop)}</td><td>${x.trough}</td>
+     <td>${fmtPct(x.needed, 0)}</td>
+     <td>${x.recovered ? x.recovered + " · " + (x.days/365.25).toFixed(1) + "y"
+        : "never · " + (x.days/365.25).toFixed(1) + "y and counting"}</td></tr>`).join("");
+
+  $("#t-vol18 tbody").innerHTML = R.volmageddon.map(v =>
+    `<tr class="${Math.abs(v.gap) > 50 ? "hi" : ""}"><td>${v.d}</td>
+     <td>${v.vix.toFixed(2)}</td><td>${v.index > 0 ? "+" : "−"}${Math.abs(v.index).toFixed(1)}%</td>
+     <td>${v.fund > 0 ? "+" : "−"}${Math.abs(v.fund).toFixed(1)}%</td>
+     <td>${v.ideal > 0 ? "+" : "−"}${Math.abs(v.ideal).toFixed(1)}%</td>
+     <td>${v.gap > 0 ? "+" : "−"}${Math.abs(v.gap).toFixed(1)}</td></tr>`).join("");
+
+  const L = R.lifetime;
+  $("#life-cap").textContent = `${L.start} to ${L.end} · ${L.years} years, `
+    + `the window where every one of these funds existed`;
+  $("#t-life tbody").innerHTML = L.rows
+    .sort((a, b) => b.cagr - a.cagr).map(r =>
+    `<tr class="${r.t === "SVIX" ? "hi" : ""}"><td>${r.t}</td>
+     <td>${fmtPct(r.total)}</td><td>${fmtPct(r.cagr)}</td>
+     <td>${(r.vol*100).toFixed(1)}%</td><td>${fmtPct(r.mdd)}</td></tr>`).join("");
+
+  $("#foot-src").textContent =
+    `Live signals recomputed every 15 minutes while the market is open. `
+    + `Research tables rebuilt ${R.generated.slice(0,10)} from ${R.sample.days} `
+    + `aligned sessions, ${R.sample.start} to ${R.sample.end}. `
+    + `The curve has been in contango on ${(R.contango_share*100).toFixed(1)}% of days.`;
+}
+
+/* ---------- load ---------- */
+async function load(){
+  try{
+    const bust = "?t=" + Math.floor(Date.now() / 60000);
+    const [d, r] = await Promise.all([
+      fetch("data.json" + bust).then(x => x.json()),
+      STATE.research ? Promise.resolve(STATE.research)
+                     : fetch("research.json").then(x => x.json()),
+    ]);
+    STATE.data = d; STATE.research = r;
+    $("#err").hidden = true;
+    renderHeader(d); renderCards(d); renderQuotes(d); drawAll();
+    renderResearch(r);
+  }catch(e){
+    $("#err").hidden = false;
+    $("#err").textContent = "Could not load the latest data (" + e.message
+      + "). The figures below may be stale.";
+  }
+}
+load();
+setInterval(load, 60000);
+addEventListener("resize", () => { if (STATE.data) drawAll(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (STATE.data) drawAll();
+});
+</script>
+</body>
+</html>
