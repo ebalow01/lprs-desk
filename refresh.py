@@ -130,6 +130,35 @@ def fetch_dtb3():
             "asof": t[dc].iloc[-1].strftime("%Y-%m-%d")}
 
 
+def fg_health(fgd, now_et):
+    """Fear & Greed with an explicit freshness verdict.
+
+    It is a third-party reconstruction of a CNN index, not a first-party
+    feed, and LPRS cannot resolve at all without it. That makes it the one
+    hard dependency in the pipeline, so its age is reported rather than
+    assumed good.
+    """
+    if not fgd:
+        return {"value": None, "label": "unavailable", "asof": None,
+                "age_days": None, "status": "down",
+                "note": ("The Fear & Greed feed did not respond. LPRS cannot "
+                         "resolve without it, so no instruction is shown.")}
+    asof = datetime.strptime(fgd["asof"], "%Y-%m-%d")
+    age = (now_et.replace(tzinfo=None) - asof).days
+    if age <= 4:
+        st, note = "ok", ""
+    elif age <= 10:
+        st, note = ("stale",
+                    f"The Fear & Greed feed last updated {age} days ago. "
+                    f"The LPRS instruction is running on that older reading.")
+    else:
+        st, note = ("down",
+                    f"The Fear & Greed feed has not updated in {age} days. "
+                    f"Treat the LPRS instruction as unreliable.")
+    return {"value": fgd["value"], "label": fg_label(fgd["value"]),
+            "asof": fgd["asof"], "age_days": age, "status": st, "note": note}
+
+
 def fg_label(v):
     if v is None:
         return "unknown"
@@ -368,8 +397,7 @@ def main() -> int:
                 "high10": vix10h, "high10_next": vix10h_next},
         "spy": {"last": spy, "sma200": sma200, "sma50": sma50,
                 "rel200": round(spy / sma200 - 1, 5) if spy and sma200 else None},
-        "fg": {"value": fgv, "label": fg_label(fgv),
-               "asof": fgd["asof"] if fgd else None},
+        "fg": fg_health(fgd, now_et),
         "rf": rf,
         "quotes": quotes,
         "svix": {

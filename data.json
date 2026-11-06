@@ -1,9 +1,9 @@
 {
- "generated": "2026-11-06T14:00:22Z",
+ "generated": "2026-11-06T14:06:25Z",
  "market": {
   "open": false,
   "note": "pre-market",
-  "et": "2026-11-06 09:00"
+  "et": "2026-11-06 09:06"
  },
  "asof_bar": "2026-11-05",
  "vix": {
@@ -25,7 +25,10 @@
  "fg": {
   "value": 19.9,
   "label": "extreme fear",
-  "asof": "2026-11-05"
+  "asof": "2026-11-05",
+  "age_days": 1,
+  "status": "ok",
+  "note": ""
  },
  "rf": {
   "value": 4.03,

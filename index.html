@@ -214,6 +214,19 @@ tr.dim td{color:var(--ink-3)}
 footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0;
   font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);line-height:1.7;
   max-width:46rem}
+.nojs{background:var(--panel);border:1px solid var(--warn);
+  border-left:3px solid var(--warn);padding:1rem 1.2rem;
+  font-family:var(--f-read);font-size:1rem;line-height:1.6;max-width:46rem}
+.nojs h2{font-family:var(--f-ui);font-size:1.1rem;margin-bottom:.5rem}
+.nojs ul{padding-left:1.1rem;margin:.8rem 0}
+.nojs li{margin-bottom:.55rem;color:var(--ink-2)}
+.nojs b{color:var(--ink)}
+.warnbox{background:var(--warn-bg);border-left:3px solid var(--warn);
+  padding:.8rem 1rem;margin-top:1.3rem;font-size:.95rem;max-width:40rem}
+.warnbox b{color:var(--ink)}
+.fgwarn{background:var(--warn-bg);border:1px solid var(--warn);
+  padding:.55rem .85rem;font-family:var(--f-mono);font-size:.76rem;
+  color:var(--ink)}
 .err{background:var(--bad-bg);border:1px solid var(--bad);color:var(--ink);
   padding:.7rem .9rem;font-family:var(--f-mono);font-size:.78rem}
 [hidden]{display:none!important}
@@ -240,7 +253,41 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
 
 <div class="wrap">
 <main>
+<noscript>
+  <div class="nojs">
+    <h2>This page builds its live panel and tables with JavaScript</h2>
+    <p>With scripts disabled you are seeing the prose but not the figures.
+    The headline results, as of the 2026-11-06 rebuild:</p>
+    <ul>
+      <li><b>LPRS v5</b>, 2011-01-03 to 2026-11-05:
+        <b>+16.48%</b> a year against
+        <b>+13.67%</b> for SPY buy-and-hold, with a
+        -32.7% worst drawdown against -33.7%.
+        Sharpe 0.86 against 0.75.</li>
+      <li>Of that +2.81 point edge, the SPXL
+        rotation accounts for +1.71 and the
+        covered calls +1.11. The option leg is
+        priced from a VIX-derived model, not real quotes, and prior work found
+        that model overprices weekly calls by roughly 2-3x. Read it as an
+        upper bound.</li>
+      <li>Sixteen years of call writing netted <b>$500,040</b> after buybacks,
+        assignments and commissions, against $6,531,876 of
+        gross premium.</li>
+      <li><b>The SVIX gate</b>, 2011-01-07 to 2026-10-07:
+        fresh crosses above VIX 25 with the curve in contango returned
+        <b>+12.9%</b> over the next four weeks across
+        37 days and 21 independent episodes,
+        worst case -20.2%. The same crosses with the curve
+        inverted returned +3.2% with a
+        -75.5% worst case.</li>
+      <li>The curve has been in contango on 89.1% of the
+        5110 days since 2006-07-17.</li>
+    </ul>
+    <p>These are backtests of mechanical rules, not a track record, and not advice.</p>
+  </div>
+</noscript>
   <div class="err" id="err" hidden></div>
+  <div class="fgwarn" id="fgwarn" hidden></div>
 
   <p class="standfirst">Two mechanical trading rules, and the evidence behind
   them. <strong>LPRS</strong> (Leveraged Premium Reinvestment Strategy) rotates a
@@ -343,6 +390,46 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       leverage while volatility is still making new highs. <strong>Bull</strong>
       requires SPY above its 200-day average. Entry ramps from 20% and steps up
       2 points a week to a 40% cap, and only while the gates keep passing.</p>
+    </section>
+
+    <section id="lprs-evidence">
+      <span class="eyebrow">LPRS, tested</span>
+      <h2>What the rotation actually did, and which part of it earned the money</h2>
+      <p>A backtest of the v5 ruleset over its full available history. The
+      start date is set by Fear &amp; Greed, not by price: the index does not
+      exist in this dataset before 2011, so the rule cannot be tested earlier
+      however much price history there is.</p>
+      <div class="scroll"><table id="t-lprs-m"><caption>LPRS v5 against buy-and-hold
+        <span class="cs" id="lprs-cap"></span></caption>
+        <thead><tr><th class="wide">Run</th><th>Final</th><th>CAGR</th>
+          <th>Max drawdown</th><th>Sharpe</th><th>Sortino</th><th>Calmar</th></tr></thead>
+        <tbody></tbody></table></div>
+      <figure style="margin-top:1.1rem">
+        <div class="fh"><span class="ft">Growth of the starting capital</span>
+          <span class="fs" id="eq-sub"></span>
+          <span class="lg">
+            <span class="lgi"><span class="sw" style="background:var(--svix)"></span>LPRS v5</span>
+            <span class="lgi"><span class="sw" style="background:var(--spy)"></span>SPY</span>
+          </span></div>
+        <div class="plot"><svg id="c3" viewBox="0 0 1140 300" role="img"
+          aria-label="LPRS v5 equity curve against SPY buy and hold since 2011."></svg>
+          <div class="tip" id="t3"></div></div>
+      </figure>
+      <p id="decomp"></p>
+      <div class="scroll"><table id="t-ledger"><caption>The covered-call programme, netted down
+        <span class="cs">Gross premium is the number usually quoted. It is not the number that reaches the account.</span></caption>
+        <thead><tr><th class="wide">Line</th><th>Amount</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p id="optnote"></p>
+      <div class="scroll"><table id="t-lprs-dd"><caption>Worst LPRS drawdowns
+        <span class="cs">Peak-to-trough on the strategy's own equity curve, 10% or deeper</span></caption>
+        <thead><tr><th>Trough</th><th>Drop</th><th>Recovered</th><th>Months under</th></tr></thead>
+        <tbody></tbody></table></div>
+      <div class="scroll"><table id="t-years"><caption>Year by year
+        <span class="cs">Calendar-year total return, strategy against the index</span></caption>
+        <thead><tr><th>Year</th><th>LPRS</th><th>SPY</th><th>Difference</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p class="warnbox" id="modelnote"></p>
     </section>
 
     <section id="gate">
@@ -491,6 +578,12 @@ const STATE = {data:null, research:null};
 const TONE = {GREEN:"good", AMBER:"warn", RED:"bad", FLAT:"flat",
               good:"good", warn:"warn", bad:"bad"};
 
+function renderFgWarn(d){
+  const w = $("#fgwarn");
+  if (d.fg && d.fg.note){ w.hidden = false; w.textContent = d.fg.note; }
+  else w.hidden = true;
+}
+
 function renderHeader(d){
   const m = d.market;
   $("#pulse").classList.toggle("on", !!m.open);
@@ -597,6 +690,11 @@ function renderCards(d){
   $("#cards").innerHTML = out.join("");
 }
 
+const TICKER_DESC = {
+  SPY:"S&P 500 index fund", SPXL:"3x leveraged S&P 500",
+  SVIX:"-1x short VIX futures", SVXY:"-0.5x short VIX futures",
+  UVIX:"+2x long VIX futures", VXX:"+1x long VIX futures",
+  VIXY:"+1x long VIX futures"};
 function renderQuotes(d){
   $("#quotes").innerHTML = d.quotes.map(q => {
     const cls = q.chg === null ? "" : q.chg >= 0 ? "up" : "dn";
@@ -612,6 +710,10 @@ function renderQuotes(d){
 /* ---------- charts ---------- */
 const NS = "http://www.w3.org/2000/svg";
 function css(k){ return getComputedStyle(root).getPropertyValue(k).trim(); }
+function fmtMoney(v){
+  return v >= 1e6 ? "$" + (v/1e6).toFixed(1) + "M"
+       : v >= 1e3 ? "$" + Math.round(v/1e3) + "k" : "$" + Math.round(v);
+}
 function niceStep(raw){
   const mag = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1)));
   const n = raw / mag;
@@ -621,7 +723,10 @@ function niceStep(raw){
 function lineChart(svgId, tipId, series, opts){
   const svg = document.getElementById(svgId), tip = document.getElementById(tipId);
   svg.textContent = "";
-  const W = 560, H = 250, M = {t:14, r:48, b:24, l:40};
+  // read the canvas from the element: the wide equity chart has its own
+  // viewBox, and a hardcoded 560x250 left it drawing into the left half
+  const vb = (svg.getAttribute("viewBox") || "0 0 560 250").split(/\s+/).map(Number);
+  const W = vb[2], H = vb[3], M = {t:14, r:52, b:24, l:44};
   const iw = W - M.l - M.r, ih = H - M.t - M.b;
   const live = series.filter(s => s.pts && s.pts.length);
   if (!live.length) return;
@@ -634,12 +739,18 @@ function lineChart(svgId, tipId, series, opts){
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   const all = live.flatMap(s => s.pts.map(p => p.v));
   const lo0 = Math.min(...all), hi0 = Math.max(...all);
-  const pad = (hi0 - lo0) * 0.08 || 1;
+  // A log axis already spans orders of magnitude; padding it pushes the top
+  // tick a whole power of ten clear of the data ($10M over a $5.6M peak).
+  const pad = opts.log10 ? 0 : ((hi0 - lo0) * 0.08 || 1);
   // Snap to round numbers. Scaling straight off min/max gave ticks like
   // 12.5 / 17.6 / 22.6, which reads as unfinished.
   const step = niceStep((hi0 + pad - lo0 + pad) / 5);
-  const lo = Math.floor((lo0 - pad) / step) * step;
-  const hi = Math.ceil((hi0 + pad) / step) * step;
+  // On a log axis, snapping the bounds outward to the next round step can
+  // leave most of the panel empty -- a peak a hair over 10^6.75 pushes the
+  // top tick to $10M above $5.6M of data. So keep the true bounds there and
+  // let the gridlines fall where they land inside them.
+  const lo = opts.log10 ? lo0 : Math.floor((lo0 - pad) / step) * step;
+  const hi = opts.log10 ? hi0 : Math.ceil((hi0 + pad) / step) * step;
   const td = step < 1 ? 1 : 0;
   const X = t => M.l + (t - x0) / (x1 - x0 || 1) * iw;
   const Y = v => M.t + ih - (v - lo) / (hi - lo || 1) * ih;
@@ -648,22 +759,31 @@ function lineChart(svgId, tipId, series, opts){
   const txt = (s, a) => { const e = el("text", a); e.textContent = s; return e; };
 
   const ink3 = css("--ink-3"), rule = css("--rule"), panel = css("--panel");
-  for (let v = lo; v <= hi + 1e-9; v += step){
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step){
     el("line", {x1:M.l, x2:M.l+iw, y1:Y(v), y2:Y(v), stroke:rule, "stroke-width":1});
-    txt(v.toFixed(td), {x:M.l-7, y:Y(v)+3.5, "text-anchor":"end",
-      fill:ink3, "font-family":"var(--f-mono)", "font-size":"9.5"});
+    txt(opts.log10 ? fmtMoney(Math.pow(10, v)) : v.toFixed(td),
+      {x:M.l-7, y:Y(v)+3.5, "text-anchor":"end",
+       fill:ink3, "font-family":"var(--f-mono)", "font-size":"9.5"});
   }
-  // month ticks
-  let lastMo = -1;
+  // Time ticks, scaled to the span. A month label per month is right over
+  // six months and unreadable over sixteen years.
+  const yrsSpan = (x1 - x0) / 3.156e10;
+  const everyN = yrsSpan > 12 ? 3 : yrsSpan > 6 ? 2 : 1;
+  let lastKey = null;
   dates.forEach((dstr, i) => {
     const dt = new Date(dstr + "T00:00:00");
-    if (dt.getMonth() !== lastMo){
-      lastMo = dt.getMonth();
-      if (i > 4)
-        txt(dt.toLocaleDateString("en-US", {month:"short"}),
-          {x:X(xs[i]), y:M.t+ih+15, "text-anchor":"middle", fill:ink3,
-           "font-family":"var(--f-mono)", "font-size":"9.5"});
-    }
+    const byYear = yrsSpan > 2.5;
+    const key = byYear ? dt.getFullYear() : dt.getMonth();
+    if (key === lastKey) return;
+    lastKey = key;
+    if (i <= 3) return;
+    if (byYear && dt.getFullYear() % everyN !== 0) return;
+    el("line", {x1:X(xs[i]), x2:X(xs[i]), y1:M.t+ih, y2:M.t+ih+4,
+                stroke:ink3, "stroke-width":1});
+    txt(byYear ? String(dt.getFullYear())
+               : dt.toLocaleDateString("en-US", {month:"short"}),
+      {x:X(xs[i]), y:M.t+ih+15, "text-anchor":"middle", fill:ink3,
+       "font-family":"var(--f-mono)", "font-size":"9.5"});
   });
 
   live.forEach(s => {
@@ -675,7 +795,8 @@ function lineChart(svgId, tipId, series, opts){
     const lp = s.pts[s.pts.length-1];
     el("circle", {cx:X(x1), cy:Y(lp.v), r:3.4, fill:css(s.color),
       stroke:panel, "stroke-width":1.6});
-    txt(lp.v.toFixed(opts.dp ?? 0), {x:X(x1)+7, y:Y(lp.v)+3.4,
+    txt(opts.log10 ? fmtMoney(Math.pow(10, lp.v)) : lp.v.toFixed(opts.dp ?? 0),
+      {x:X(x1)+7, y:Y(lp.v)+3.4,
       fill:css(s.color), "font-family":"var(--f-mono)", "font-size":"10",
       "font-weight":"600"});
   });
@@ -695,7 +816,8 @@ function lineChart(svgId, tipId, series, opts){
     tip.innerHTML = dkey + live.map(s => {
       const v = s.by.get(dkey);
       return `<br><b style="color:${css(s.color)}">${s.name}</b> `
-        + (v === undefined ? "—" : v.toFixed(opts.dp ?? 0));
+        + (v === undefined ? "—"
+           : opts.log10 ? fmtMoney(Math.pow(10, v)) : v.toFixed(opts.dp ?? 0));
     }).join("");
     tip.style.opacity = 1;
     const sc = r.width / W;
@@ -717,6 +839,14 @@ function rebase(pts){
 
 function drawAll(){
   const c = STATE.data.charts;
+  if (STATE.eq){
+    const L = STATE.eq;
+    lineChart("c3", "t3", [
+      {name:"LPRS", pts:L.curve.lprs.map(p => ({d:p.d, v:Math.log10(p.v)})),
+       color:"--svix"},
+      {name:"SPY", pts:L.curve.spy.map(p => ({d:p.d, v:Math.log10(p.v)})),
+       color:"--spy"}], {dp:2, log10:true});
+  }
   lineChart("c1", "t1", [
     {name:"VIX", pts:c.vix, color:"--svix"},
     {name:"VIX3M", pts:c.vix3m, color:"--spy"}], {dp:1});
@@ -817,18 +947,92 @@ function renderResearch(R){
     + `records begin.`;
 }
 
+function renderLprsEvidence(E){
+  if (!E) return;
+  const usd = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US",
+    {maximumFractionDigits:0});
+  $("#lprs-cap").textContent =
+    `${E.start} to ${E.end} · starting capital ${usd(E.capital)} · `
+    + `risk-free ${E.rf}% · ruleset ${E.version} `
+    + `(${Object.entries(E.flags).map(([k,v]) => k+"="+v).join(", ")})`;
+
+  const rows = [["LPRS v5", E.metrics.lprs, true],
+                ["SPY buy and hold", E.metrics.spy, false],
+                ["LPRS with the calls switched off", E.metrics.nocc, false]];
+  $("#t-lprs-m tbody").innerHTML = rows.map(([n, m, hi]) =>
+    `<tr class="${hi ? "hi" : ""}"><td class="wide">${n}</td>
+     <td>${usd(m.final)}</td><td>${m.cagr >= 0 ? "+" : "−"}${Math.abs(m.cagr).toFixed(2)}%</td>
+     <td>${m.maxdd.toFixed(1)}%</td><td>${m.sharpe.toFixed(2)}</td>
+     <td>${m.sortino.toFixed(2)}</td><td>${m.calmar.toFixed(2)}</td></tr>`).join("");
+
+  const edge = E.metrics.lprs.cagr - E.metrics.spy.cagr;
+  const calls = E.metrics.lprs.cagr - E.metrics.nocc.cagr;
+  const rot = E.metrics.nocc.cagr - E.metrics.spy.cagr;
+  $("#decomp").innerHTML =
+    `The strategy beat the index by <strong>${edge.toFixed(2)} points a year</strong>. `
+    + `Splitting that: the SPXL rotation is worth <strong>${rot.toFixed(2)}</strong> `
+    + `and the covered calls <strong>${calls.toFixed(2)}</strong>. The drawdown is `
+    + `barely different — ${E.metrics.lprs.maxdd.toFixed(1)}% against `
+    + `${E.metrics.spy.maxdd.toFixed(1)}% — so the gain is return, not protection. `
+    + `The smaller of those two contributions is also the one resting on modeled `
+    + `option prices, which is the weakest assumption in the engine.`;
+
+  const g = E.ledger;
+  const net = g.premium - g.buybacks - g.assignment_losses - g.commissions;
+  $("#t-ledger tbody").innerHTML = [
+    ["Gross premium collected, " + g.calls_sold + " calls sold", g.premium],
+    ["Less: buying calls back to roll", -g.buybacks],
+    ["Less: losses on " + g.assignments + " assignments", -g.assignment_losses],
+    ["Less: commissions", -g.commissions],
+  ].map(([n, v]) =>
+    `<tr><td class="wide">${n}</td><td>${usd(v)}</td></tr>`).join("")
+    + `<tr class="hi"><td class="wide"><b>Net from the entire options programme</b></td>
+       <td><b>${usd(net)}</b></td></tr>`
+    + `<tr class="dim"><td class="wide">For scale: final portfolio value</td>
+       <td>${usd(E.metrics.lprs.final)}</td></tr>`;
+
+  $("#optnote").innerHTML =
+    `Sixteen years of weekly call writing produced <strong>${usd(net)}</strong> net, `
+    + `against ${usd(g.premium)} of gross premium. ${g.expired_worthless} expired `
+    + `worthless, ${g.rolls} were rolled, and ${g.assignments} were assigned. `
+    + `The gross figure is the one these strategies are usually sold on; the net `
+    + `is what the account sees.`;
+
+  $("#t-lprs-dd tbody").innerHTML = E.drawdowns.lprs.map(x =>
+    `<tr class="${x.recovered ? "" : "hi"}"><td>${x.trough}</td>
+     <td>${fmtPct(x.drop)}</td>
+     <td>${x.recovered || "<b>not yet</b>"}</td><td>${x.months.toFixed(1)}</td></tr>`).join("");
+
+  $("#t-years tbody").innerHTML = E.years.map(y => {
+    const d = y.lprs - y.spy;
+    return `<tr><td>${y.y}</td><td>${y.lprs >= 0 ? "+" : "−"}${Math.abs(y.lprs).toFixed(1)}%</td>
+      <td>${y.spy >= 0 ? "+" : "−"}${Math.abs(y.spy).toFixed(1)}%</td>
+      <td class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}</td></tr>`;
+  }).join("");
+
+  const M = E.modeled;
+  $("#modelnote").innerHTML = `<b>How the option leg is priced.</b> ${M.options} `
+    + `${M.why_it_matters} ${M.frictions}`;
+
+  $("#eq-sub").textContent = `${E.start} to ${E.end}, log scale`;
+  STATE.eq = E;
+}
+
 /* ---------- load ---------- */
 async function load(){
   try{
     const bust = "?t=" + Math.floor(Date.now() / 60000);
-    const [d, r] = await Promise.all([
+    const [d, r, e] = await Promise.all([
       fetch("data.json" + bust).then(x => x.json()),
       STATE.research ? Promise.resolve(STATE.research)
                      : fetch("research.json").then(x => x.json()),
+      STATE.lprsE ? Promise.resolve(STATE.lprsE)
+                  : fetch("lprs_backtest.json").then(x => x.json()).catch(() => null),
     ]);
-    STATE.data = d; STATE.research = r;
+    STATE.data = d; STATE.research = r; STATE.lprsE = e;
+    renderLprsEvidence(e);
     $("#err").hidden = true;
-    renderHeader(d); renderCards(d); renderQuotes(d); drawAll();
+    renderHeader(d); renderFgWarn(d); renderCards(d); renderQuotes(d); drawAll();
     renderResearch(r);
   }catch(e){
     $("#err").hidden = false;
