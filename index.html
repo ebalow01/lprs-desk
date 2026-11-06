@@ -104,6 +104,11 @@ header{position:sticky;top:0;z-index:20;background:var(--panel);
 
 /* ---------- signal cards ---------- */
 main{padding-block:1.4rem 4rem;display:flex;flex-direction:column;gap:1.4rem}
+.standfirst{font-family:var(--f-read);font-size:1.02rem;line-height:1.6;
+  color:var(--ink-2);max-width:46rem;margin:0;padding:.9rem 1rem;
+  background:var(--panel);border:1px solid var(--rule);
+  border-left:3px solid var(--accent)}
+.standfirst strong{color:var(--ink);font-weight:600}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));
   gap:1rem}
 .card{background:var(--panel);border:1px solid var(--rule);min-width:0;
@@ -225,6 +230,15 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
 <main>
   <div class="err" id="err" hidden></div>
 
+  <p class="standfirst">Two mechanical trading rules, and the evidence behind
+  them. <strong>LPRS</strong> (Leveraged Premium Reinvestment Strategy) rotates a
+  single S&amp;P 500 holding between selling covered calls, adding leveraged
+  SPXL, and sitting in cash. <strong>SVIX</strong> is a separate gate that says
+  whether short-volatility carry is worth taking today. The two cards below are
+  <strong>what the rules output right now</strong> — not a portfolio, not
+  positions anyone holds, and not advice. Scroll for how each rule was built
+  and tested.</p>
+
   <div class="cards" id="cards"></div>
 
   <div class="quotes" id="quotes"></div>
@@ -259,15 +273,31 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
     <section id="how">
       <span class="eyebrow">How it works</span>
       <h2>Two rules, one page</h2>
-      <p><strong>LPRS</strong> is a weekly rotation between covered calls, leveraged
-      SPXL, and cash. It reads Fear &amp; Greed and VIX every Friday and sets next
-      week's mode. <strong>SVIX</strong> is a short-volatility carry gate: it only
-      goes green on a fresh VIX cross above 25 with the futures curve still
-      sloping upward.</p>
+      <p><strong>LPRS</strong>, the Leveraged Premium Reinvestment Strategy, is a
+      weekly rotation. It holds SPY and each Friday reads the Fear &amp; Greed
+      index and VIX to pick next week's mode: sell covered calls against the
+      shares for income, shift part of the position into leveraged SPXL, or go
+      to cash. <strong>SVIX</strong> is a separate short-volatility carry gate.
+      It only goes green on a fresh VIX cross above 25 with the futures curve
+      still sloping upward, and it is the more dangerous of the two by a wide
+      margin.</p>
       <p>Everything below the fold is the evidence. The live panel above is
       what the rules say right now, recomputed every 15 minutes while the market
       is open. Nothing here is a position — it is the rule's output, not a
       record of what is held.</p>
+      <div class="scroll"><table><caption>The tickers on this page
+        <span class="cs">Every symbol used above and below, in one place</span></caption>
+        <thead><tr><th>Symbol</th><th class="wide">What it is</th></tr></thead>
+        <tbody>
+          <tr><td>SPY</td><td class="wide">The S&amp;P 500. The benchmark, and what LPRS holds by default.</td></tr>
+          <tr><td>SPXL</td><td class="wide">3x daily leveraged S&amp;P 500. What LPRS rotates into.</td></tr>
+          <tr><td>VIX</td><td class="wide">Expected S&amp;P volatility over the next 30 days. The fear gauge.</td></tr>
+          <tr><td>VIX3M / VIX9D</td><td class="wide">The same gauge at 3 months and 9 days. Comparing them gives the shape of the curve.</td></tr>
+          <tr><td>SVIX</td><td class="wide">&minus;1x short VIX futures. Collects the carry, and holds the catastrophic tail.</td></tr>
+          <tr><td>SVXY</td><td class="wide">&minus;0.5x short VIX futures. The same trade at half the leverage.</td></tr>
+          <tr><td>VXX / VIXY</td><td class="wide">+1x long VIX futures. The other side; pays the carry away.</td></tr>
+          <tr><td>UVIX</td><td class="wide">+2x long VIX futures. The fastest-decaying of the set.</td></tr>
+        </tbody></table></div>
       <div class="scroll"><table id="lprs-rules"><caption>LPRS v5 decision order
         <span class="cs">Evaluated each Friday on the month of the week being traded, not the signal date</span></caption>
         <thead><tr><th>Order</th><th>Condition</th><th>Mode</th></tr></thead>
@@ -347,9 +377,12 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       <span class="eyebrow">The tail</span>
       <h2>Deep short-vol drawdowns do not fill</h2>
       <div class="scroll"><table id="t-dd"><caption>Drops of 30% or more from an all-time closing high
-        <span class="cs">Shallow holes heal; the deep ones have never recovered</span></caption>
+        <span class="cs">Shallow holes heal; the deep ones have never recovered.
+        &ldquo;Underwater&rdquo; is measured from the peak, so it counts the
+        whole time a holder was down, not just the climb off the bottom.</span></caption>
         <thead><tr><th>Fund</th><th>Peak</th><th>Drop</th><th>Trough</th>
-          <th>Gain needed</th><th>Recovered</th></tr></thead>
+          <th>Gain needed</th><th>Back to the peak</th>
+          <th title="From the peak to recovery, or to today if never">Underwater</th></tr></thead>
         <tbody></tbody></table></div>
       <div class="scroll"><table id="t-vol18"><caption>February 2018, day by day
         <span class="cs">VIXY is +1x the same futures index SVXY was short, so its column is what the index did</span></caption>
@@ -423,9 +456,8 @@ function renderHeader(d){
   $("#pulse").classList.toggle("on", !!m.open);
   $("#mkt").textContent = (m.open ? "market open" : "closed · " + m.note)
     + " · " + m.et + " ET";
-  const t = new Date(d.generated);
-  $("#sub").textContent = "data as of " + d.asof_bar + " · refreshed "
-    + t.toISOString().slice(11,16) + "Z";
+  $("#sub").textContent = "prices through " + d.asof_bar
+    + " · refreshed " + m.et.slice(11) + " ET";
 
   const v = d.vix, s = d.spy;
   const slopeTone = v.slope === null ? "" : (v.slope > 0 ? "ok" : "no");
@@ -462,7 +494,7 @@ function renderCards(d){
     const mo = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][L.traded_month];
     out.push(`<div class="card">
       <div class="card-h"><span class="nm">LPRS rotation</span>
-        <span class="vn">${L.version} · trading ${mo}</span></div>
+        <span class="vn" title="Ruleset version, and the month the coming week trades in">ruleset ${L.version} · trades ${mo}</span></div>
       <div class="state"><span class="badge b-${tone}">${ld.mode}</span>
         <span class="why">${esc(ld.reason)}${ld.mode === "SPXL"
           ? " · allocation " + L.ramp_pct + "% → " + L.target_pct + "%" : ""}</span></div>
@@ -487,20 +519,20 @@ function renderCards(d){
   if (sd){
     out.push(`<div class="card">
       <div class="card-h"><span class="nm">SVIX carry gate</span>
-        <span class="vn">${S.version} · trigger ${S.entry_vix}</span></div>
+        <span class="vn" title="Ruleset version, and the VIX level the gate arms at">ruleset ${S.version} · arms at VIX ${S.entry_vix}</span></div>
       <div class="state"><span class="badge b-${TONE[sd.dot]}">${sd.state}</span>
-        <span class="why">${esc(sd.reason)}</span></div>
+        <span class="why">${esc(sd.reason).replace(/your/g, "the")}</span></div>
       <div class="gates">
         ${gateRow(sd.above, "Trigger: VIX at or above " + S.entry_vix,
                   fmtNum(sd.vix_prev) + " → " + fmtNum(sd.vix))}
         ${gateRow(sd.crossed, "Fresh: the cross happened today", sd.crossed ? "today" : "earlier")}
         ${gateRow(sd.contango, "Curve: VIX3M above spot",
                   fmtNum(sd.vix3m) + " vs " + fmtNum(sd.vix) + ", " + fmtPct(sd.slope))}
-        ${gateRow(!sd.over_limit, "Limit: VIX below your " + S.risk_limit + " ceiling",
+        ${gateRow(!sd.over_limit, "Limit: VIX below the " + S.risk_limit + " ceiling",
                   fmtNum(sd.vix), true)}
       </div>
       <div class="note">${sd.cell === "limit"
-        ? "This refusal is a declared risk limit, not a measured effect. The data for this cell is thin and favourable; the limit holds on structure."
+        ? "This refusal is a declared risk limit, not a measured effect. The data for this cell is thin and favourable; the limit holds on structure, not evidence."
         : sd.cell === "inverted"
         ? "An inverted curve is the measured refusal. This is the cell that holds every disaster in the sample."
         : "Matched cell: " + sd.stats.n + " days, mean " + fmtPct(sd.stats.mean)
@@ -510,11 +542,17 @@ function renderCards(d){
   $("#cards").innerHTML = out.join("");
 }
 
+const TICKER_DESC = {
+  SPY:"S&P 500 index fund", SPXL:"3x leveraged S&P 500",
+  SVIX:"-1x short VIX futures", SVXY:"-0.5x short VIX futures",
+  UVIX:"+2x long VIX futures", VXX:"+1x long VIX futures",
+  VIXY:"+1x long VIX futures"};
 function renderQuotes(d){
   $("#quotes").innerHTML = d.quotes.map(q => {
     const cls = q.chg === null ? "" : q.chg >= 0 ? "up" : "dn";
     const sign = q.chg === null ? "" : q.chg >= 0 ? "+" : "−";
-    return `<div class="q"><span class="t">${q.t}${q.stale ? " · stale" : ""}</span>
+    return `<div class="q" title="${TICKER_DESC[q.t] || ""}">
+      <span class="t">${q.t}${q.stale ? " · stale" : ""}</span>
       <span class="p">${q.px.toFixed(2)}</span>
       <span class="c ${cls}">${q.chg === null ? "—"
         : sign + Math.abs(q.chg).toFixed(2) + "%"}</span></div>`;
@@ -524,6 +562,11 @@ function renderQuotes(d){
 /* ---------- charts ---------- */
 const NS = "http://www.w3.org/2000/svg";
 function css(k){ return getComputedStyle(root).getPropertyValue(k).trim(); }
+function niceStep(raw){
+  const mag = Math.pow(10, Math.floor(Math.log10(Math.abs(raw) || 1)));
+  const n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+}
 
 function lineChart(svgId, tipId, series, opts){
   const svg = document.getElementById(svgId), tip = document.getElementById(tipId);
@@ -540,9 +583,14 @@ function lineChart(svgId, tipId, series, opts){
   const xs = dates.map(d => new Date(d + "T00:00:00").getTime());
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   const all = live.flatMap(s => s.pts.map(p => p.v));
-  let lo = Math.min(...all), hi = Math.max(...all);
-  const pad = (hi - lo) * 0.10 || 1;
-  lo -= pad; hi += pad;
+  const lo0 = Math.min(...all), hi0 = Math.max(...all);
+  const pad = (hi0 - lo0) * 0.08 || 1;
+  // Snap to round numbers. Scaling straight off min/max gave ticks like
+  // 12.5 / 17.6 / 22.6, which reads as unfinished.
+  const step = niceStep((hi0 + pad - lo0 + pad) / 5);
+  const lo = Math.floor((lo0 - pad) / step) * step;
+  const hi = Math.ceil((hi0 + pad) / step) * step;
+  const td = step < 1 ? 1 : 0;
   const X = t => M.l + (t - x0) / (x1 - x0 || 1) * iw;
   const Y = v => M.t + ih - (v - lo) / (hi - lo || 1) * ih;
   const el = (n, a) => { const e = document.createElementNS(NS, n);
@@ -550,11 +598,9 @@ function lineChart(svgId, tipId, series, opts){
   const txt = (s, a) => { const e = el("text", a); e.textContent = s; return e; };
 
   const ink3 = css("--ink-3"), rule = css("--rule"), panel = css("--panel");
-  const ticks = 4;
-  for (let i = 0; i <= ticks; i++){
-    const v = lo + (hi - lo) * i / ticks;
+  for (let v = lo; v <= hi + 1e-9; v += step){
     el("line", {x1:M.l, x2:M.l+iw, y1:Y(v), y2:Y(v), stroke:rule, "stroke-width":1});
-    txt(v.toFixed(opts.dp ?? 0), {x:M.l-7, y:Y(v)+3.5, "text-anchor":"end",
+    txt(v.toFixed(td), {x:M.l-7, y:Y(v)+3.5, "text-anchor":"end",
       fill:ink3, "font-family":"var(--f-mono)", "font-size":"9.5"});
   }
   // month ticks
@@ -632,9 +678,15 @@ function drawAll(){
 /* ---------- research tables ---------- */
 function renderResearch(R){
   const G = R.gate;
-  $("#gate-cap").textContent =
-    `${R.sample.start} to ${R.sample.end} · ${R.sample.horizon}-session forward returns `
-    + `· proxy fit slope ${R.calibration.slope}, R² ${R.calibration.r2}`;
+  $("#gate-cap").innerHTML =
+    `${R.sample.start} to ${R.sample.end} · ${R.sample.horizon}-session forward `
+    + `returns · proxy fit slope ${R.calibration.slope}, R² ${R.calibration.r2}`
+    + `<br><b>Episodes</b>, not days, is the honest sample size: overlapping `
+    + `4-week windows are not independent observations, so days within `
+    + `${R.sample.horizon} sessions of each other collapse into one episode. `
+    + `A small, scattered set of days can therefore yield more episodes than a `
+    + `large clustered one — which is why the 37 fresh crosses below count for `
+    + `more episodes than the 314 days above them.`;
   const rows = [
     ["Fresh cross >25, curve up", G.entry, true],
     ["Any day >25, curve up", G.armed, false],
@@ -643,7 +695,8 @@ function renderResearch(R){
     ["Any day at all", G.bench, false],
   ];
   $("#t-gate tbody").innerHTML = rows.filter(([, c]) => c && c.n).map(([n, c, hi]) =>
-    `<tr class="${hi ? "hi" : ""}"><td>${n}</td><td>${c.n}</td><td>${c.episodes}</td>
+    `<tr class="${hi ? "hi" : ""}"><td>${n}</td><td>${c.n}</td>
+     <td>${c.n > 2000 ? "—" : c.episodes}</td>
      <td>${fmtPct(c.mean)}</td><td>${fmtPct(c.median)}</td>
      <td>${(c.pos*100).toFixed(0)}%</td><td>${fmtPct(c.worst)}</td>
      <td>${c.sharpe.toFixed(2)}</td></tr>`).join("");
@@ -672,16 +725,20 @@ function renderResearch(R){
     + `terms also move against each other: when the fund gets volatile the curve `
     + `flattens, so carry shrinks exactly when drag grows.`;
 
+  // grouped by fund rather than sorted by size: a flat sort put SVXY in five
+  // of nine rows and read as a list of SVXY with others mixed in
+  const order = ["SVIX", "SVXY", "SPY"];
   const ddRows = [];
-  for (const [t, list] of Object.entries(R.drawdowns))
-    list.forEach(x => ddRows.push([t, x]));
-  ddRows.sort((a, b) => a[1].drop - b[1].drop);
-  $("#t-dd tbody").innerHTML = ddRows.slice(0, 9).map(([t, x]) =>
-    `<tr class="${x.recovered ? (t === "SPY" ? "dim" : "") : "hi"}">
-     <td>${t}</td><td>${x.peak}</td><td>${fmtPct(x.drop)}</td><td>${x.trough}</td>
-     <td>${fmtPct(x.needed, 0)}</td>
-     <td>${x.recovered ? x.recovered + " · " + (x.days/365.25).toFixed(1) + "y"
-        : "never · " + (x.days/365.25).toFixed(1) + "y and counting"}</td></tr>`).join("");
+  order.forEach(t => (R.drawdowns[t] || [])
+    .slice().sort((a, b) => a.drop - b.drop)
+    .forEach((x, i) => ddRows.push([t, x, i === 0])));
+  $("#t-dd tbody").innerHTML = ddRows.map(([t, x, first]) =>
+    `<tr class="${x.recovered ? (t === "SPY" ? "dim" : "") : "hi"}"
+        style="${first ? "border-top:2px solid var(--rule-2)" : ""}">
+     <td>${first ? t : ""}</td><td>${x.peak}</td><td>${fmtPct(x.drop)}</td>
+     <td>${x.trough}</td><td>${fmtPct(x.needed, 0)}</td>
+     <td>${x.recovered ? x.recovered : "<b>never</b>"}</td>
+     <td>${x.yrs_peak.toFixed(1)}y</td></tr>`).join("");
 
   $("#t-vol18 tbody").innerHTML = R.volmageddon.map(v =>
     `<tr class="${Math.abs(v.gap) > 50 ? "hi" : ""}"><td>${v.d}</td>
@@ -702,8 +759,12 @@ function renderResearch(R){
   $("#foot-src").textContent =
     `Live signals recomputed every 15 minutes while the market is open. `
     + `Research tables rebuilt ${R.generated.slice(0,10)} from ${R.sample.days} `
-    + `aligned sessions, ${R.sample.start} to ${R.sample.end}. `
-    + `The curve has been in contango on ${(R.contango_share*100).toFixed(1)}% of days.`;
+    + `sessions, ${R.sample.start} to ${R.sample.end}. Prices run to `
+    + `${R.sample.prices_to}; the signal sample stops ${R.sample.horizon} sessions `
+    + `earlier because the most recent days have no 4-week forward return yet. `
+    + `The curve has been in contango on ${(R.contango.share*100).toFixed(1)}% `
+    + `of the ${R.contango.days} days since ${R.contango.since}, when VIX3M `
+    + `records begin.`;
 }
 
 /* ---------- load ---------- */

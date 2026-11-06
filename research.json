@@ -1,10 +1,11 @@
 {
- "generated": "2026-11-06T13:01:56Z",
+ "generated": "2026-11-06T13:45:36Z",
  "sample": {
   "start": "2011-01-07",
   "end": "2026-10-07",
   "days": 3960,
-  "horizon": 21
+  "horizon": 21,
+  "prices_to": "2026-11-06"
  },
  "calibration": {
   "slope": 0.9593,
@@ -135,22 +136,13 @@
  "drag": {
   "buckets": [
    {
-    "band": "<30%",
-    "days": 31,
-    "share": 0.0079,
-    "slope": 0.2326,
-    "arith": 1.698,
-    "drag": -0.0255,
-    "net": 1.6724
-   },
-   {
-    "band": "30-45%",
-    "days": 636,
-    "share": 0.1623,
-    "slope": 0.1416,
-    "arith": 0.2256,
-    "drag": -0.0956,
-    "net": 0.13
+    "band": "<45%",
+    "days": 667,
+    "share": 0.1702,
+    "slope": 0.1459,
+    "arith": 0.294,
+    "drag": -0.0925,
+    "net": 0.2015
    },
    {
     "band": "45-60%",
@@ -316,7 +308,8 @@
     "trough": "2022-06-13",
     "drop": -0.394,
     "recovered": "2023-01-06",
-    "days": 207,
+    "yrs_trough": 0.6,
+    "yrs_peak": 0.8,
     "needed": 0.6502
    },
    {
@@ -324,7 +317,8 @@
     "trough": "2023-10-27",
     "drop": -0.3175,
     "recovered": "2023-11-24",
-    "days": 28,
+    "yrs_trough": 0.1,
+    "yrs_peak": 0.2,
     "needed": 0.4653
    },
    {
@@ -332,7 +326,8 @@
     "trough": "2025-04-10",
     "drop": -0.793,
     "recovered": null,
-    "days": 574,
+    "yrs_trough": 1.6,
+    "yrs_peak": 2.3,
     "needed": 3.8314
    }
   ],
@@ -342,7 +337,8 @@
     "trough": "2011-11-25",
     "drop": -0.3323,
     "recovered": "2012-01-09",
-    "days": 45,
+    "yrs_trough": 0.1,
+    "yrs_peak": 0.2,
     "needed": 0.4976
    },
    {
@@ -350,7 +346,8 @@
     "trough": "2012-06-01",
     "drop": -0.3897,
     "recovered": "2012-08-06",
-    "days": 66,
+    "yrs_trough": 0.2,
+    "yrs_peak": 0.4,
     "needed": 0.6385
    },
    {
@@ -358,7 +355,8 @@
     "trough": "2015-01-30",
     "drop": -0.473,
     "recovered": "2015-06-22",
-    "days": 143,
+    "yrs_trough": 0.4,
+    "yrs_peak": 1.0,
     "needed": 0.8976
    },
    {
@@ -366,7 +364,8 @@
     "trough": "2016-02-11",
     "drop": -0.6794,
     "recovered": "2016-12-21",
-    "days": 314,
+    "yrs_trough": 0.9,
+    "yrs_peak": 1.5,
     "needed": 2.1188
    },
    {
@@ -374,7 +373,8 @@
     "trough": "2020-03-18",
     "drop": -0.9525,
     "recovered": null,
-    "days": 2423,
+    "yrs_trough": 6.6,
+    "yrs_peak": 8.8,
     "needed": 20.0445
    }
   ],
@@ -384,7 +384,8 @@
     "trough": "2009-03-09",
     "drop": -0.5519,
     "recovered": "2012-08-16",
-    "days": 1256,
+    "yrs_trough": 3.4,
+    "yrs_peak": 4.9,
     "needed": 1.2316
    },
    {
@@ -392,10 +393,15 @@
     "trough": "2020-03-23",
     "drop": -0.3372,
     "recovered": "2020-08-10",
-    "days": 140,
+    "yrs_trough": 0.4,
+    "yrs_peak": 0.5,
     "needed": 0.5087
    }
   ]
  },
- "contango_share": 0.7919
+ "contango": {
+  "share": 0.8912,
+  "since": "2006-07-17",
+  "days": 5110
+ }
 }

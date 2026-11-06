@@ -89,11 +89,14 @@ def drawdowns(s: pd.Series, thresh=0.30):
         if seg.min() <= -thresh:
             t = seg.idxmin()
             out.append((s[s >= pk.loc[t]].index[0], t, float(seg.min()), None))
+    end = s.index[-1]
     return [{"peak": a.strftime("%Y-%m-%d"), "trough": b.strftime("%Y-%m-%d"),
              "drop": round(c, 4),
              "recovered": d.strftime("%Y-%m-%d") if d is not None else None,
-             "days": (d - b).days if d is not None else
-                     (s.index[-1] - b).days,
+             # both clocks: from the trough is the shorter, friendlier number,
+             # from the peak is how long a holder was actually underwater
+             "yrs_trough": round(((d or end) - b).days / 365.25, 1),
+             "yrs_peak": round(((d or end) - a).days / 365.25, 1),
              "needed": round(1 / (1 + c) - 1, 4)}
             for a, b, c, d in out]
 
@@ -150,11 +153,14 @@ def main() -> int:
     slope_al = (px["^VIX3M"] / px["^VIX"] - 1).reindex(r.index)
     D = pd.DataFrame({"r": r, "vol": vol, "slope": slope_al}).dropna()
     buckets = []
-    for lo, hi, lb in [(0, .30, "<30%"), (.30, .45, "30-45%"),
-                       (.45, .60, "45-60%"), (.60, .80, "60-80%"),
-                       (.80, 1.0, "80-100%"), (1.0, 9, ">100%")]:
+    # The old <30% bucket held 31 days and printed +167% net, a small-sample
+    # artifact that read as broken data at the top of the table. Folded into
+    # the band below it; 100 days is the floor for showing a row at all.
+    for lo, hi, lb in [(0, .45, "<45%"), (.45, .60, "45-60%"),
+                       (.60, .80, "60-80%"), (.80, 1.0, "80-100%"),
+                       (1.0, 9, ">100%")]:
         b = D[(D["vol"] >= lo) & (D["vol"] < hi)]
-        if len(b) < 30:
+        if len(b) < 100:
             continue
         ar = float(b["r"].mean() * 252)
         sd = float(b["r"].std() * np.sqrt(252))
@@ -196,11 +202,18 @@ def main() -> int:
               "gap": round(float(fr["SVXY"][d] + fr["VIXY"][d]), 1)}
              for d in feb.index[1:]]
 
+    cc = px[["^VIX", "^VIX3M"]].dropna()
+    contango = {"share": round(float((cc["^VIX3M"] > cc["^VIX"]).mean()), 4),
+                "since": cc.index[0].strftime("%Y-%m-%d"), "days": int(len(cc))}
+
     out = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sample": {"start": X.index[0].strftime("%Y-%m-%d"),
                    "end": X.index[-1].strftime("%Y-%m-%d"),
-                   "days": int(len(X)), "horizon": H},
+                   "days": int(len(X)), "horizon": H,
+                   # the last H sessions have no 4-week forward return yet,
+                   # so the signal sample necessarily trails the price data
+                   "prices_to": px.index[-1].strftime("%Y-%m-%d")},
         "calibration": calib,
         "gate": gate,
         "rejected": rejected,
@@ -210,7 +223,7 @@ def main() -> int:
         "drawdowns": {"SVIX": drawdowns(px["SVIX"].dropna()),
                       "SVXY": drawdowns(px["SVXY"].dropna()),
                       "SPY": drawdowns(px["SPY"].dropna(), 0.30)},
-        "contango_share": round(float((px["^VIX3M"] > px["^VIX"]).mean()), 4),
+        "contango": contango,
     }
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"wrote {OUT.name}")
