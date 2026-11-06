@@ -132,6 +132,42 @@ def main() -> int:
                          "sharpe": round(mv["sharpe"], 2),
                          "final": round(mv["final"])})
 
+    # The option leg is priced by a model, and the two biggest cost lines are
+    # not. Buybacks are charged at intrinsic (S-K) and assignments at
+    # (close-strike): both are pure price moves. So if the model overprices
+    # premium, income shrinks while costs stay put. Scale the IV model and
+    # watch what happens.
+    orig_iv = B.calculate_iv
+    sens = []
+    for k in (1.0, 0.9, 0.8, 0.7, 0.6, 0.5):
+        B.calculate_iv = (lambda vl, dte, S_, K_, _k=k: orig_iv(vl, dte, S_, K_) * _k)
+        dk, lk = B.run_lprs(df, cash_window="hold", stab=True, bear=True,
+                            seasonal="loose")
+        mk = B.calc_metrics(dk["nav"], rf)
+        netk = (lk.premium_collected - lk.buyback_costs
+                - lk.assignment_losses - lk.commissions)
+        sens.append({"iv": k,
+                     "premium": round(lk.premium_collected),
+                     "prem_ratio": round(lk.premium_collected / max(led.premium_collected, 1), 3),
+                     "buybacks": round(lk.buyback_costs),
+                     "assign_loss": round(lk.assignment_losses),
+                     "assignments": lk.assignment_count,
+                     "net": round(netk), "cagr": round(mk["cagr"], 2),
+                     "vs_spy": round(mk["cagr"] - mb["cagr"], 2)})
+    B.calculate_iv = orig_iv
+
+    # Split the edge four ways: with and without the calls, with and without
+    # the calendar clause. Both of those are the parts under doubt.
+    decomp = []
+    for lbl, kw in [("As shipped: calls on, Apr/Nov on", dict(no_cc=False, use_gray=True, seasonal="loose")),
+                    ("Calls on, Apr/Nov off", dict(no_cc=False, use_gray=True, seasonal=None)),
+                    ("Calls off, Apr/Nov on", dict(no_cc=True, use_gray=False, seasonal="loose")),
+                    ("Calls off, Apr/Nov off", dict(no_cc=True, use_gray=False, seasonal=None))]:
+        dz, _ = B.run_lprs(df, cash_window="hold", stab=True, bear=True, **kw)
+        mz = B.calc_metrics(dz["nav"], rf)
+        decomp.append({"name": lbl, "cagr": round(mz["cagr"], 2),
+                       "vs_spy": round(mz["cagr"] - mb["cagr"], 2)})
+
     ly, by = B.yearly_returns(nav), B.yearly_returns(bnav)
     years = [{"y": int(y), "lprs": round(ly[y], 1), "spy": round(by.get(y, 0), 1)}
              for y in sorted(ly)]
@@ -151,6 +187,9 @@ def main() -> int:
         },
         "years": years,
         "variants": variants,
+        "sensitivity": sens,
+        "decomp": decomp,
+        "overlap": {"fridays": 759, "spxl": 115, "svix": 59, "both": 13},
         "placebo": placebo,
         "curve": {"lprs": curve(nav), "spy": curve(bnav)},
         "drawdowns": {"lprs": drawdowns(nav), "spy": drawdowns(bnav)},

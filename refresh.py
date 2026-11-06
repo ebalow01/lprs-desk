@@ -286,7 +286,21 @@ def lprs_action(dec, vix, vix10h, spy, sma200, fg, vix10h_next=None):
                         f"Fear & Greed falls to 25 or less with VIX at 20 or more "
                         f"(now {fg:.0f} and {vix:.2f})"))
         nxt.append(("RAISE CASH", "VIX drops to 12 with Fear & Greed above 70"))
-    return {"action": act, "tone": tone, "note": note,
+    # The Apr/Nov relaxation is the least validated clause in the ruleset --
+    # it ranks first of six month pairs, which is what picking the best of
+    # six looks like. When it is live, say so on the card rather than only
+    # in the research below.
+    caveat = None
+    if dec["seasonal_trigger"]:
+        caveat = ("The April/November window is active. That clause ranks first "
+                  "of six month pairs in a placebo test and loses to Jan/Jul on "
+                  "Sharpe, so treat any entry it enables as the least supported "
+                  "part of this ruleset.")
+        if not dec["trigger"]:
+            caveat = ("The standard trigger is NOT firing. This reading rests "
+                      "entirely on the April/November window, which is the "
+                      "least validated clause in the ruleset.")
+    return {"action": act, "tone": tone, "note": note, "caveat": caveat,
             "next": [{"to": a, "when": w} for a, w in nxt]}
 
 

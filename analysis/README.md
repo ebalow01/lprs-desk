@@ -10,6 +10,7 @@ taken on trust.
 | `conv2.py` | How often would that seed have mattered, across 733 historical Fridays? |
 | `critique.py` | Like-for-like gate stats on fresh crosses; how often Bull vetoes Rule 1; whether the Apr/Nov relaxation survives a drop-one-year check |
 | `critique2.py` | The Apr/Nov placebo run through the real strategy: seasonal on, off, strict, and the same relaxation handed to every other month pair |
+| `critique4.py` | Whether the covered-call edge survives an overpriced pricing model; where the rotation edge actually comes from; how often both rules are live at once |
 | `critique3.py` | Whether the -1x proxy can express the 2018 tail at all; variance drag on SPXL; whether the Fear & Greed scrape is one continuous series |
 
 The findings from `critique2.py` and `critique3.py` are now generated on

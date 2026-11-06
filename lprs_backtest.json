@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-06T14:17:01Z",
+ "generated": "2026-11-06T14:33:31Z",
  "version": "v5",
  "flags": {
   "stab": true,
@@ -142,6 +142,102 @@
    "final": 5266963
   }
  ],
+ "sensitivity": [
+  {
+   "iv": 1.0,
+   "premium": 6531876,
+   "prem_ratio": 1.0,
+   "buybacks": 4687124,
+   "assign_loss": 1316234,
+   "assignments": 45,
+   "net": 500039,
+   "cagr": 16.48,
+   "vs_spy": 2.81
+  },
+  {
+   "iv": 0.9,
+   "premium": 4607248,
+   "prem_ratio": 0.705,
+   "buybacks": 3292398,
+   "assign_loss": 1671437,
+   "assignments": 64,
+   "net": -378541,
+   "cagr": 12.94,
+   "vs_spy": -0.73
+  },
+  {
+   "iv": 0.8,
+   "premium": 2680720,
+   "prem_ratio": 0.41,
+   "buybacks": 1791514,
+   "assign_loss": 1493397,
+   "assignments": 75,
+   "net": -621836,
+   "cagr": 10.58,
+   "vs_spy": -3.09
+  },
+  {
+   "iv": 0.7,
+   "premium": 1622763,
+   "prem_ratio": 0.248,
+   "buybacks": 1097311,
+   "assign_loss": 1336009,
+   "assignments": 83,
+   "net": -824729,
+   "cagr": 7.83,
+   "vs_spy": -5.84
+  },
+  {
+   "iv": 0.6,
+   "premium": 839945,
+   "prem_ratio": 0.129,
+   "buybacks": 531834,
+   "assign_loss": 1307942,
+   "assignments": 100,
+   "net": -1010688,
+   "cagr": 5.46,
+   "vs_spy": -8.21
+  },
+  {
+   "iv": 0.5,
+   "premium": 433177,
+   "prem_ratio": 0.066,
+   "buybacks": 232618,
+   "assign_loss": 1201331,
+   "assignments": 105,
+   "net": -1008803,
+   "cagr": 4.51,
+   "vs_spy": -9.15
+  }
+ ],
+ "decomp": [
+  {
+   "name": "As shipped: calls on, Apr/Nov on",
+   "cagr": 16.48,
+   "vs_spy": 2.81
+  },
+  {
+   "name": "Calls on, Apr/Nov off",
+   "cagr": 14.38,
+   "vs_spy": 0.71
+  },
+  {
+   "name": "Calls off, Apr/Nov on",
+   "cagr": 15.37,
+   "vs_spy": 1.7
+  },
+  {
+   "name": "Calls off, Apr/Nov off",
+   "cagr": 14.17,
+   "vs_spy": 0.51
+  }
+ ],
+ "overlap": {
+  "fridays": 759,
+  "spxl": 115,
+  "svix": 59,
+  "both": 13
+ },
  "placebo": [
   {
    "months": [

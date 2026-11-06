@@ -129,6 +129,9 @@ main{padding-block:1.4rem 4rem;display:flex;flex-direction:column;gap:1.4rem}
 .why-lg{font-family:var(--f-read);font-size:.95rem;line-height:1.55;
   color:var(--ink-2);padding:0 .95rem .85rem;max-width:34rem}
 .badge{font-size:1.18rem}
+.cav{border-top:1px solid var(--rule);background:var(--warn-bg);
+  padding:.55rem .95rem .65rem;font-family:var(--f-mono);font-size:.72rem;
+  line-height:1.5;color:var(--ink)}
 .nextbox{border-top:1px solid var(--rule);padding:.6rem .95rem .7rem;
   display:flex;flex-direction:column;gap:.35rem;background:var(--panel-2)}
 .nx-h{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.09em;
@@ -270,31 +273,28 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       <li><b>LPRS v5</b>, 2011-01-03 to 2026-11-05:
         <b>+16.48%</b> a year against
         <b>+13.67%</b> for SPY buy-and-hold, with a
-        -32.7% worst drawdown against -33.7%.
-        Sharpe 0.86 against 0.75.</li>
-      <li>Of that +2.81 point edge, the SPXL
-        rotation accounts for +1.71 and the
-        covered calls +1.11. The option leg is
-        priced from a VIX-derived model, not real quotes, and prior work found
-        that model overprices weekly calls by roughly 2-3x. Read it as an
-        upper bound.</li>
-      <li>Sixteen years of call writing netted <b>$500,040</b> after buybacks,
-        assignments and commissions, against $6,531,876 of
-        gross premium.</li>
-      <li><b>The SVIX gate</b>, 2011-01-07 to 2026-10-07:
-        fresh crosses above VIX 25 with the curve in contango returned
-        <b>+12.9%</b> over the next four weeks across
-        37 days and 21 independent episodes,
-        worst case -20.2%. The same crosses with the curve
-        inverted returned +3.2% with a
-        -75.5% worst case.</li>
-      <li>The curve has been in contango on 89.1% of the
-        5110 days since 2006-07-17.</li>
+        -32.7% worst drawdown against -33.7%.</li>
+      <li><b>That headline is not the honest number.</b> Of the
+        +2.81 point edge,
+        +1.11 comes from covered calls priced
+        by a model that earlier work found 2-3x too rich, and most of the rest
+        comes from an April/November clause that ranks first of six month pairs
+        in a placebo test. Switch off both and the edge is
+        <b>+0.51 points a year</b>, before tax.</li>
+      <li>Buybacks are charged at intrinsic and assignments at close-minus-strike,
+        so neither shrinks when modeled premium does. Cutting the volatility
+        input 10% takes premium to 70% of
+        modeled and the strategy to <b>-0.73%</b> against SPY,
+        with the net option line going from $500,040
+        to $-378,541.</li>
+      <li><b>The SVIX gate</b>: fresh crosses above VIX 25 with the curve in
+        contango returned +12.9% over the next four weeks across 37 days and
+        21 independent episodes, worst seen -20.2%. Inverted, +3.2% with a
+        -75.5% worst. But the pre-2022 proxy misses 2018-02-06 by 86 points,
+        so every tail figure is a floor, not an estimate.</li>
     </ul>
-    <p>These are backtests of mechanical rules, not a track record, and not advice.</p>
-    <p><b>Build __BUILD__.</b> If you are reviewing this page, quote that stamp:
-    it is written at publish time and is the only way to tell which version you
-    actually received.</p>
+    <p>Backtests of mechanical rules. Not a track record, not advice.
+    Full data without JavaScript: /research.json and /lprs_backtest.json</p>
   </div>
 </noscript>
   <nav class="jump" aria-label="Sections">
@@ -386,7 +386,8 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
           <tr><td>5</td><td>otherwise</td><td>CC, sell covered calls</td></tr>
         </tbody></table></div>
       <div class="scroll"><table><caption>How often the gates actually block Rule 1
-        <span class="cs">Fridays 2011&ndash;2026 where F&amp;G &le; 25 and VIX &ge; 20 both fired</span></caption>
+        <span class="cs">Fridays 2011&ndash;2026 where F&amp;G &le; 25 and VIX &ge; 20 both fired.
+        The categories overlap &mdash; a Friday can fail both gates &mdash; so the rows do not sum to 100%.</span></caption>
         <thead><tr><th class="wide">Outcome</th><th>Fridays</th><th>Share</th></tr></thead>
         <tbody>
           <tr><td class="wide">Rule 1 fired</td><td>77</td><td>100%</td></tr>
@@ -434,6 +435,28 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
           <div class="tip" id="t3"></div></div>
       </figure>
       <p id="decomp"></p>
+      <p class="warnbox" id="verdict"></p>
+
+      <h3 style="margin-top:2rem">What if the option model is wrong?</h3>
+      <p>The covered-call income is priced by a model. The two largest cost
+      lines are not: buybacks are charged at intrinsic value and assignments
+      at the close minus the strike, both pure price moves. So if the model
+      overprices premium, the income shrinks while the costs stay exactly
+      where they are. Scaling the volatility input shows how fast that
+      unwinds.</p>
+      <div class="scroll"><table id="t-sens"><caption>Sensitivity to the option pricing model
+        <span class="cs">Scaling the IV input. Everything else, including strike selection, is left to adapt as the engine would.</span></caption>
+        <thead><tr><th>IV scale</th><th>Premium</th><th>vs modeled</th>
+          <th>Buybacks</th><th>Assignments</th><th>Net options</th>
+          <th>CAGR</th><th>vs SPY</th></tr></thead><tbody></tbody></table></div>
+      <p id="sensnote"></p>
+
+      <h3 style="margin-top:2rem">Splitting the edge four ways</h3>
+      <div class="scroll"><table id="t-decomp"><caption>Each doubtful component, switched off
+        <span class="cs">The calls depend on the pricing model; the Apr/Nov clause failed its placebo</span></caption>
+        <thead><tr><th class="wide">Configuration</th><th>CAGR</th><th>vs SPY</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p id="decompnote"></p>
       <div class="scroll"><table id="t-ledger"><caption>The covered-call programme, netted down
         <span class="cs">Gross premium is the number usually quoted. It is not the number that reaches the account.</span></caption>
         <thead><tr><th class="wide">Line</th><th>Amount</th></tr></thead>
@@ -632,6 +655,18 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       is a Sharpe-like ratio over a 4-week horizon with no risk-free
       subtraction, so it is comparable between rows on this page and not
       comparable to an annualized Sharpe quoted anywhere else.</p>
+      <p><strong>Timing.</strong> The signal is read at Friday's close and
+      executed at the next session's open, so a Fear &amp; Greed value
+      published after Friday's close is still known before the trade. That
+      removes the obvious lookahead, though it does not rule out the scrape
+      having back-filled a value later than it claims.</p>
+      <p><strong>Running both rules at once.</strong> They are analysed
+      separately on this page, but they fire in similar weather. Across 759
+      Fridays the rotation was in SPXL on 115 and the SVIX gate was live on
+      59, with both true on 13 &mdash; about one in nine SPXL weeks. Anyone
+      running both would take levered-long and short-volatility losses in the
+      same week on those occasions, and neither backtest here captures that
+      combined tail.</p>
       <p><strong>Costs.</strong> The LPRS backtest charges commissions per
       contract and haircuts every option fill by 1.5% on each side to stand
       in for the spread. It does not model taxes, and a weekly covered-call
@@ -726,6 +761,7 @@ function actionCard(opts){
     <div class="state"><span class="badge b-${act.tone}">${esc(act.action)}</span></div>
     <p class="why-lg">${esc(why)}</p>
     <div class="gates">${gates}</div>
+    ${act.caveat ? `<div class="cav">${esc(act.caveat)}</div>` : ""}
     ${nxt ? `<div class="nextbox"><span class="nx-h">What would change this</span>${nxt}</div>` : ""}
     <div class="note">${esc(act.note)}${foot || ""}</div>
   </div>`;
@@ -1169,6 +1205,53 @@ function renderLprsEvidence(E){
   $("#modelnote").innerHTML = `<b>How the option leg is priced.</b> ${M.options} `
     + `${M.why_it_matters} ${M.frictions}`;
 
+  if (E.sensitivity){
+    const S0 = E.sensitivity;
+    $("#t-sens tbody").innerHTML = S0.map(x =>
+      `<tr class="${x.vs_spy < 0 ? "hi" : ""}"><td>${x.iv.toFixed(2)}x</td>
+       <td>${usd(x.premium)}</td><td>${(x.prem_ratio * 100).toFixed(0)}%</td>
+       <td>${usd(-x.buybacks)}</td><td>${usd(-x.assign_loss)} (${x.assignments})</td>
+       <td><b>${usd(x.net)}</b></td>
+       <td>${x.cagr >= 0 ? "+" : "−"}${Math.abs(x.cagr).toFixed(2)}%</td>
+       <td class="${x.vs_spy >= 0 ? "up" : "dn"}"><b>${x.vs_spy >= 0 ? "+" : "−"}${Math.abs(x.vs_spy).toFixed(2)}%</b></td></tr>`).join("");
+    const flip = S0.find(x => x.vs_spy < 0);
+    $("#sensnote").innerHTML = flip
+      ? `<strong>The whole advantage rests on the pricing model being right.</strong>
+         Cutting the volatility input by just ${((1 - flip.iv) * 100).toFixed(0)}% —
+         which brings premium to ${(flip.prem_ratio * 100).toFixed(0)}% of modeled —
+         already turns the result into <strong>${flip.vs_spy.toFixed(2)} points a
+         year against SPY</strong>, and the net option line goes from
+         ${usd(S0[0].net)} to ${usd(flip.net)}. Assignments rise from
+         ${S0[0].assignments} to ${flip.assignments}, because the engine chases
+         the same income target with closer strikes. Earlier work on this data
+         put the model at 2-3x too rich, which is the ${(100*0.33).toFixed(0)}-${(100*0.5).toFixed(0)}%
+         premium band in this table. In that band the strategy loses to
+         buy-and-hold.` : "";
+  }
+  if (E.decomp){
+    $("#t-decomp tbody").innerHTML = E.decomp.map((x, i) =>
+      `<tr class="${i === E.decomp.length - 1 ? "hi" : ""}"><td class="wide">${esc(x.name)}</td>
+       <td>+${x.cagr.toFixed(2)}%</td>
+       <td class="${x.vs_spy >= 0 ? "up" : "dn"}"><b>+${x.vs_spy.toFixed(2)}%</b></td></tr>`).join("");
+    const bare = E.decomp[E.decomp.length - 1];
+    $("#decompnote").innerHTML =
+      `Strip out the covered calls, whose contribution depends on a pricing
+       model that may be 2-3x too rich, and strip out the April/November
+       clause, which ranks first of six month pairs and loses to Jan/Jul on
+       Sharpe. What remains — the fear-trigger rotation into SPXL on its own
+       — beats buy-and-hold by <strong>${bare.vs_spy.toFixed(2)} points a
+       year</strong>, before tax, on a rule that fired 18 times in sixteen
+       years.`;
+    $("#verdict").innerHTML =
+      `<b>Read the headline number with this in mind.</b> Of the
+       ${(E.metrics.lprs.cagr - E.metrics.spy.cagr).toFixed(2)} point edge, the
+       covered calls account for
+       ${(E.metrics.lprs.cagr - E.metrics.nocc.cagr).toFixed(2)} and depend on
+       modeled option prices; the April/November clause accounts for most of
+       the rest and failed its placebo. The part that survives both doubts is
+       <b>${bare.vs_spy.toFixed(2)} points a year before tax</b>. The two
+       tables below are the working.`;
+  }
   if (E.variants){
     $("#t-variants tbody").innerHTML = E.variants.map((v, i) =>
       `<tr class="${i === 0 ? "hi" : ""}"><td class="wide">${esc(v.name)}</td>

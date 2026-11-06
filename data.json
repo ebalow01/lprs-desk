@@ -1,26 +1,26 @@
 {
- "generated": "2026-11-06T14:18:23Z",
+ "generated": "2026-11-06T14:34:38Z",
  "market": {
-  "open": false,
-  "note": "pre-market",
-  "et": "2026-11-06 09:18"
+  "open": true,
+  "note": "regular session",
+  "et": "2026-11-06 09:34"
  },
- "asof_bar": "2026-11-05",
+ "asof_bar": "2026-11-06",
  "vix": {
-  "last": 28.18000030517578,
-  "prev": 16.610000610351562,
+  "last": 26.719999313354492,
+  "prev": 28.18000030517578,
   "v3m": 25.549999237060547,
   "v9d": 32.65999984741211,
-  "slope": -0.09333,
-  "near": 0.15898,
-  "high10": 21.149999618530273,
+  "slope": -0.04379,
+  "near": 0.22231,
+  "high10": 28.18000030517578,
   "high10_next": 28.18000030517578
  },
  "spy": {
-  "last": 733.0,
-  "sma200": 727.3875747680664,
-  "sma50": 765.8280981445313,
-  "rel200": 0.00772
+  "last": 735.219970703125,
+  "sma200": 727.6454745483398,
+  "sma50": 765.1486987304687,
+  "rel200": 0.01041
  },
  "fg": {
   "value": 19.9,
@@ -37,51 +37,51 @@
  "quotes": [
   {
    "t": "SPY",
-   "px": 733.0,
-   "chg": -4.41,
-   "asof": "2026-11-05",
+   "px": 735.22,
+   "chg": 0.3,
+   "asof": "2026-11-06",
    "stale": false
   },
   {
    "t": "SPXL",
-   "px": 244.98,
-   "chg": -13.06,
-   "asof": "2026-11-05",
+   "px": 246.45,
+   "chg": 0.6,
+   "asof": "2026-11-06",
    "stale": false
   },
   {
    "t": "SVIX",
-   "px": 19.95,
-   "chg": -29.9,
-   "asof": "2026-11-05",
+   "px": 20.45,
+   "chg": 2.51,
+   "asof": "2026-11-06",
    "stale": false
   },
   {
    "t": "SVXY",
-   "px": 54.17,
-   "chg": -15.41,
-   "asof": "2026-11-05",
+   "px": 54.93,
+   "chg": 1.4,
+   "asof": "2026-11-06",
    "stale": false
   },
   {
    "t": "UVIX",
-   "px": 53.36,
-   "chg": 61.16,
-   "asof": "2026-11-05",
+   "px": 51.03,
+   "chg": -4.37,
+   "asof": "2026-11-06",
    "stale": false
   },
   {
    "t": "VXX",
-   "px": 22.2,
-   "chg": 30.13,
-   "asof": "2026-11-05",
+   "px": 21.87,
+   "chg": -1.49,
+   "asof": "2026-11-06",
    "stale": false
   },
   {
    "t": "VIXY",
-   "px": 21.22,
-   "chg": 29.71,
-   "asof": "2026-11-05",
+   "px": 20.96,
+   "chg": -1.23,
+   "asof": "2026-11-06",
    "stale": false
   }
  ],
@@ -94,12 +94,12 @@
    "dot": "RED",
    "cell": "inverted",
    "reason": "curve inverted; carry is negative",
-   "vix": 28.18,
+   "vix": 26.72,
    "vix3m": 25.55,
-   "vix_prev": 16.61,
-   "slope": -0.09332863873788477,
+   "vix_prev": 28.18,
+   "slope": -0.04378742913025402,
    "contango": false,
-   "crossed": true,
+   "crossed": false,
    "above": true,
    "over_limit": false,
    "stats": {
@@ -118,25 +118,29 @@
    "next": [
     {
      "to": "ENTER",
-     "when": "VIX3M rises above spot VIX, closing a 2.63 point gap (25.55 vs 28.18)"
+     "when": "VIX3M rises above spot VIX, closing a 1.17 point gap (25.55 vs 26.72)"
+    },
+    {
+     "to": "ENTER",
+     "when": "a new cross up through 25; today is not one"
     }
    ]
   },
   "lines": [
    {
-    "text": "\u2713  Trigger  VIX \u2265 25   (16.6 \u2192 28.2)",
+    "text": "\u2713  Trigger  VIX \u2265 25   (28.2 \u2192 26.7)",
     "tone": "GREEN"
    },
    {
-    "text": "\u2713  Fresh    the cross happened today",
-    "tone": "GREEN"
+    "text": "\u2717  Fresh    the cross happened today",
+    "tone": "DIM"
    },
    {
-    "text": "\u2717  Curve    VIX3M above spot   (25.6 vs 28.2, -9.3%)",
+    "text": "\u2717  Curve    VIX3M above spot   (25.6 vs 26.7, -4.4%)",
     "tone": "RED"
    },
    {
-    "text": "\u2713  Limit    your ceiling, VIX below 35   (28.2)",
+    "text": "\u2713  Limit    your ceiling, VIX below 35   (26.7)",
     "tone": "GREEN"
    },
    {
@@ -158,47 +162,44 @@
    "cash_window": "hold"
   },
   "mode": "SPXL",
-  "ramp_pct": 20,
+  "ramp_pct": 22,
   "traded_month": 11,
   "decision": {
    "mode": "SPXL",
-   "ramp": 0.2,
+   "ramp": 0.24,
    "entering": false,
-   "can_ramp": false,
-   "held": true,
+   "can_ramp": true,
+   "held": false,
    "episode_seasonal": false,
-   "reason": "gates failed; hold allocation",
+   "reason": "trigger passed",
    "trigger": true,
    "seasonal_trigger": true,
    "standard_cash": false,
    "seasonal_cash": false,
    "nolever": false,
-   "stabilized": false,
+   "stabilized": true,
    "bull": true,
-   "entry_ok": false,
+   "entry_ok": true,
    "gray_hold": false
   },
-  "target_pct": 20,
+  "target_pct": 24,
   "act": {
-   "action": "HOLD",
-   "tone": "warn",
-   "note": "A trigger is live but an entry gate failed. Change nothing: do not add leverage, do not sell what you have.",
+   "action": "ACCUMULATE SPXL",
+   "tone": "good",
+   "note": "Buy 2 percentage points of SPXL this week, and again each week the gates keep passing, to a 40% cap.",
+   "caveat": "The April/November window is active. That clause ranks first of six month pairs in a placebo test and loses to Jan/Jul on Sharpe, so treat any entry it enables as the least supported part of this ruleset.",
    "next": [
     {
-     "to": "ACCUMULATE SPXL",
-     "when": "VIX closes below 28.18, the 10-day high that will apply at the next signal (now 28.18)"
+     "to": "HOLD",
+     "when": "VIX closes above 28.18, making a new 10-day high"
+    },
+    {
+     "to": "SELL COVERED CALLS",
+     "when": "Fear & Greed recovers above 45 and VIX falls under 20 (now 20 and 26.72)"
     }
    ]
   },
   "log": [
-   {
-    "d": "2026-07-31",
-    "fg": 39.6,
-    "vix": 15.99,
-    "mode": "CC",
-    "ramp": 20,
-    "reason": "gray zone; hold allocation"
-   },
    {
     "d": "2026-08-07",
     "fg": 65.1,
@@ -302,15 +303,19 @@
     "mode": "SPXL",
     "ramp": 20,
     "reason": "trigger passed"
+   },
+   {
+    "d": "2026-11-06",
+    "fg": 19.9,
+    "vix": 26.72,
+    "mode": "SPXL",
+    "ramp": 22,
+    "reason": "trigger passed"
    }
   ]
  },
  "charts": {
   "vix": [
-   {
-    "d": "2026-02-24",
-    "v": 19.55
-   },
    {
     "d": "2026-02-25",
     "v": 17.93
@@ -1026,13 +1031,13 @@
    {
     "d": "2026-11-05",
     "v": 28.18
+   },
+   {
+    "d": "2026-11-06",
+    "v": 26.72
    }
   ],
   "vix3m": [
-   {
-    "d": "2026-02-24",
-    "v": 21.34
-   },
    {
     "d": "2026-02-25",
     "v": 20.36
@@ -1748,13 +1753,13 @@
    {
     "d": "2026-11-05",
     "v": 25.55
+   },
+   {
+    "d": "2026-11-06",
+    "v": 25.55
    }
   ],
   "spy": [
-   {
-    "d": "2026-02-24",
-    "v": 682.02
-   },
    {
     "d": "2026-02-25",
     "v": 687.78
@@ -2470,13 +2475,13 @@
    {
     "d": "2026-11-05",
     "v": 733.0
+   },
+   {
+    "d": "2026-11-06",
+    "v": 735.22
    }
   ],
   "svix": [
-   {
-    "d": "2026-02-24",
-    "v": 21.34
-   },
    {
     "d": "2026-02-25",
     "v": 22.19
@@ -3192,6 +3197,10 @@
    {
     "d": "2026-11-05",
     "v": 19.95
+   },
+   {
+    "d": "2026-11-06",
+    "v": 20.45
    }
   ]
  }
