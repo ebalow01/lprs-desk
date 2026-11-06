@@ -101,8 +101,43 @@ def drawdowns(s: pd.Series, thresh=0.30):
             for a, b, c, d in out]
 
 
+def fg_provenance():
+    """Look for a collection-method break in the Fear & Greed history.
+
+    It is an unofficial scrape, so the page should say how uniform it is
+    rather than assume one method throughout.
+    """
+    import io as _io
+    import requests
+    try:
+        r = requests.get("https://raw.githubusercontent.com/whit3rabbit/"
+                         "fear-greed-data/main/fear-greed.csv", timeout=20)
+        r.raise_for_status()
+        f = pd.read_csv(_io.StringIO(r.text))
+    except Exception as exc:                                   # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"}
+    dc = next(c for c in f.columns if "date" in c.lower())
+    vc = next(c for c in f.columns
+              if c != dc and pd.api.types.is_numeric_dtype(f[c]))
+    f[dc] = pd.to_datetime(f[dc], errors="coerce")
+    f = f.dropna(subset=[dc]).sort_values(dc)
+    eras = []
+    for lo, hi, lbl in [(2011, 2015, "2011-2015"), (2016, 2020, "2016-2020"),
+                        (2021, 2100, "2021-present")]:
+        sub = f[(f[dc].dt.year >= lo) & (f[dc].dt.year <= hi)]
+        if not len(sub):
+            continue
+        eras.append({"era": lbl, "n": int(len(sub)),
+                     "integer_share": round(float((sub[vc] % 1 == 0).mean()), 4),
+                     "mean_move": round(float(sub[vc].diff().abs().mean()), 2)})
+    return {"start": f[dc].iloc[0].strftime("%Y-%m-%d"),
+            "end": f[dc].iloc[-1].strftime("%Y-%m-%d"),
+            "rows": int(len(f)), "eras": eras}
+
+
 def main() -> int:
     px = pull()
+    fg_prov = fg_provenance()
     print(f"pulled {px.shape[0]} rows, {px.shape[1]} tickers")
     S, calib = blended_short_vol(px)
     print(f"proxy calibration: {calib}")
@@ -202,6 +237,45 @@ def main() -> int:
               "gap": round(float(fr["SVXY"][d] + fr["VIXY"][d]), 1)}
              for d in feb.index[1:]]
 
+    # How much of the real tail can the pre-2022 proxy even express? A
+    # calibrated -1x VIXY series is a smooth arithmetic construction; it has
+    # no mechanism for an overnight rebalancing failure. Quantify the gap so
+    # the page can say that its pre-2022 tail figures are a floor.
+    pr = -px["VIXY"].pct_change()
+    rl = px["SVXY"].dropna().pct_change()
+    pj = pd.concat([pr.rename("proxy"), rl.rename("real")], axis=1).dropna()
+    worst = pj[pj["real"] <= -0.20].sort_values("real")
+    proxy_blind = {
+        "worst_proxy": round(float(pj["proxy"].min()), 4),
+        "worst_proxy_on": pj["proxy"].idxmin().strftime("%Y-%m-%d"),
+        "worst_real": round(float(pj["real"].min()), 4),
+        "worst_real_on": pj["real"].idxmin().strftime("%Y-%m-%d"),
+        "rows": [{"d": d.strftime("%Y-%m-%d"), "real": round(float(r["real"]), 4),
+                  "proxy": round(float(r["proxy"]), 4),
+                  "miss": round(float(r["real"] - r["proxy"]), 4)}
+                 for d, r in worst.iterrows()],
+    }
+
+    # The half-the-variance argument applies to any daily-reset fund, which
+    # includes the 3x the rotation buys. Stated here so the page does not
+    # make the argument for one leveraged product and skip the other.
+    lw = px[["SPY", "SPXL"]].dropna()
+    spxl_drag = {}
+    for t in ("SPY", "SPXL"):
+        rr = lw[t].pct_change().dropna()
+        sd = float(rr.std() * np.sqrt(252))
+        yrs = (lw.index[-1] - lw.index[0]).days / 365.25
+        spxl_drag[t] = {"vol": round(sd, 4),
+                        "arith": round(float(rr.mean() * 252), 4),
+                        "drag": round(-0.5 * sd ** 2, 4),
+                        "realized": round(float((lw[t].iloc[-1] / lw[t].iloc[0])
+                                                ** (1 / yrs) - 1), 4)}
+    sd3 = float(lw["SPY"].pct_change().dropna().std() * np.sqrt(252) * 3)
+    spxl_drag["ideal3x"] = {"vol": round(sd3, 4),
+                            "drag": round(-0.5 * sd3 ** 2, 4),
+                            "breakeven": round(0.5 * sd3 ** 2, 4)}
+    spxl_drag["start"] = lw.index[0].strftime("%Y-%m-%d")
+
     cc = px[["^VIX", "^VIX3M"]].dropna()
     contango = {"share": round(float((cc["^VIX3M"] > cc["^VIX"]).mean()), 4),
                 "since": cc.index[0].strftime("%Y-%m-%d"), "days": int(len(cc))}
@@ -224,6 +298,9 @@ def main() -> int:
                       "SVXY": drawdowns(px["SVXY"].dropna()),
                       "SPY": drawdowns(px["SPY"].dropna(), 0.30)},
         "contango": contango,
+        "proxy_blind": proxy_blind,
+        "spxl_drag": spxl_drag,
+        "fg_provenance": fg_prov,
     }
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"wrote {OUT.name}")

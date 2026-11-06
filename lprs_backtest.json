@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-06T14:05:29Z",
+ "generated": "2026-11-06T14:17:01Z",
  "version": "v5",
  "flags": {
   "stab": true,
@@ -117,6 +117,85 @@
    "y": 2026,
    "lprs": 18.1,
    "spy": 8.3
+  }
+ ],
+ "variants": [
+  {
+   "name": "v5 as shipped (Apr/Nov relaxed)",
+   "cagr": 16.48,
+   "maxdd": -32.7,
+   "sharpe": 0.86,
+   "final": 5610044
+  },
+  {
+   "name": "no seasonal window at all",
+   "cagr": 14.38,
+   "maxdd": -32.7,
+   "sharpe": 0.85,
+   "final": 4203271
+  },
+  {
+   "name": "Apr/Nov, strict form",
+   "cagr": 16.02,
+   "maxdd": -32.7,
+   "sharpe": 0.85,
+   "final": 5266963
+  }
+ ],
+ "placebo": [
+  {
+   "months": [
+    4,
+    11
+   ],
+   "cagr": 16.48,
+   "sharpe": 0.86,
+   "shipped": true
+  },
+  {
+   "months": [
+    6,
+    10
+   ],
+   "cagr": 16.0,
+   "sharpe": 0.85,
+   "shipped": false
+  },
+  {
+   "months": [
+    1,
+    7
+   ],
+   "cagr": 15.83,
+   "sharpe": 0.89,
+   "shipped": false
+  },
+  {
+   "months": [
+    2,
+    8
+   ],
+   "cagr": 14.91,
+   "sharpe": 0.83,
+   "shipped": false
+  },
+  {
+   "months": [
+    5,
+    12
+   ],
+   "cagr": 14.49,
+   "sharpe": 0.8,
+   "shipped": false
+  },
+  {
+   "months": [
+    3,
+    9
+   ],
+   "cagr": 14.12,
+   "sharpe": 0.75,
+   "shipped": false
   }
  ],
  "curve": {

@@ -221,6 +221,12 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
 .nojs ul{padding-left:1.1rem;margin:.8rem 0}
 .nojs li{margin-bottom:.55rem;color:var(--ink-2)}
 .nojs b{color:var(--ink)}
+.jump{display:flex;flex-wrap:wrap;gap:.3rem .45rem;font-family:var(--f-mono);
+  font-size:.7rem}
+.jump a{color:var(--ink-2);text-decoration:none;padding:.2rem .5rem;
+  border:1px solid var(--rule);background:var(--panel);border-radius:999px}
+.jump a:hover{color:var(--accent);border-color:var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .warnbox{background:var(--warn-bg);border-left:3px solid var(--warn);
   padding:.8rem 1rem;margin-top:1.3rem;font-size:.95rem;max-width:40rem}
 .warnbox b{color:var(--ink)}
@@ -286,6 +292,13 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
     <p>These are backtests of mechanical rules, not a track record, and not advice.</p>
   </div>
 </noscript>
+  <nav class="jump" aria-label="Sections">
+    <a href="#how">How it works</a><a href="#lprs-evidence">LPRS tested</a>
+    <a href="#gate">The SVIX gate</a><a href="#proxy">Proxy limits</a>
+    <a href="#rejected">Rejected</a><a href="#risk">Structural risk</a>
+    <a href="#spxldrag">SPXL drag</a><a href="#dd">The tail</a>
+    <a href="#life">For scale</a><a href="#dataq">Data quality</a>
+  </nav>
   <div class="err" id="err" hidden></div>
   <div class="fgwarn" id="fgwarn" hidden></div>
 
@@ -429,6 +442,19 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
         <span class="cs">Calendar-year total return, strategy against the index</span></caption>
         <thead><tr><th>Year</th><th>LPRS</th><th>SPY</th><th>Difference</th></tr></thead>
         <tbody></tbody></table></div>
+      <h3 style="margin-top:2rem">Is the April/November window real, or picked?</h3>
+      <p>A calendar condition on sixteen years is about sixteen observations
+      per month, which is the classic shape of a rule found by looking. So it
+      gets a placebo: hand the identical relaxation to each other month pair
+      and see where the shipped choice lands.</p>
+      <div class="scroll"><table id="t-variants"><caption>Turning the window off, and changing its shape
+        <span class="cs">Same ruleset, same data, only the seasonal clause varies</span></caption>
+        <thead><tr><th class="wide">Variant</th><th>Final</th><th>CAGR</th>
+          <th>Max drawdown</th><th>Sharpe</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="t-placebo"><caption>The same relaxation given to other months
+        <span class="cs">Six mutually exclusive month pairs, ranked. Apr/Nov is one draw from this set.</span></caption>
+        <thead><tr><th>Months</th><th>CAGR</th><th>Sharpe</th></tr></thead><tbody></tbody></table></div>
+      <p class="warnbox" id="seasnote"></p>
       <p class="warnbox" id="modelnote"></p>
     </section>
 
@@ -456,7 +482,37 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       also the only condition tested that survives a correction for how many
       conditions were tried.</p>
       <p>That is 21 independent episodes supporting the gate, not 37 days.
-      Moving a worst case on a sample that size is encouraging, not settled.</p>
+      And every &ldquo;worst&rdquo; figure on this page is the worst
+      <em>seen</em>, not a bound on what can happen &mdash; a distinction that
+      matters more here than usual, because most of the sample is simulated by
+      a proxy that cannot reproduce the way these funds actually fail. The
+      next section is about that.</p>
+    </section>
+
+    <section id="proxy">
+      <span class="eyebrow">A limit on all of it</span>
+      <h2>The pre-2022 proxy cannot break the way the real fund can</h2>
+      <p>SVIX only began trading in 2022. Everything before that is a
+      calibrated &minus;1x VIXY series, and that series is a smooth
+      arithmetic construction. It has no mechanism for an overnight
+      rebalancing failure, which is precisely how short-volatility funds
+      actually die.</p>
+      <div class="scroll"><table id="t-proxy"><caption>Every day the real fund lost 20% or more
+        <span class="cs">Against what a perfect &minus;1x of the same index would have returned that day</span></caption>
+        <thead><tr><th>Date</th><th>The real fund</th><th>The proxy</th><th>Miss</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p id="proxynote"></p>
+      <p><strong>So every tail figure drawn from the pre-2022 sample is a
+      floor on the damage, not an estimate of it.</strong> The &minus;20.2%
+      worst case for the gate is the worst <em>seen</em> in a sample of 21
+      episodes, most of them simulated by a series that cannot produce the
+      failure mode. It is not a bound on what the trade can lose.</p>
+      <p>Two further reasons to read it that way. The gate checks the curve
+      only at entry, and since every exit rule tested made outcomes worse,
+      a curve that flips to backwardation inside the 21-day hold is
+      unprotected. And a sample this small will not contain a second leg of
+      the kind late 2008 delivered, because the sample does not reach back
+      that far.</p>
     </section>
 
     <section id="rejected">
@@ -500,6 +556,20 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       <p id="drag-note"></p>
     </section>
 
+    <section id="spxldrag">
+      <span class="eyebrow">The same argument, applied honestly</span>
+      <h2>SPXL pays the variance tax too</h2>
+      <p>The half-the-variance rule is not special to short volatility. It
+      applies to any daily-reset fund, which includes the 3x the rotation
+      buys. Making the argument against SVIX and skipping it for SPXL would
+      be convenient rather than consistent.</p>
+      <div class="scroll"><table id="t-spxl"><caption>Variance drag on the leveraged leg
+        <span class="cs" id="spxl-cap"></span></caption>
+        <thead><tr><th class="wide">Fund</th><th>Volatility</th><th>Arithmetic</th>
+          <th>Drag</th><th>Realized</th></tr></thead><tbody></tbody></table></div>
+      <p id="spxlnote"></p>
+    </section>
+
     <section id="dd">
       <span class="eyebrow">The tail</span>
       <h2>Deep short-vol drawdowns do not fill</h2>
@@ -539,6 +609,31 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
     </section>
 
   </div>
+
+    <section id="dataq">
+      <span class="eyebrow">Data quality</span>
+      <h2>What the inputs are, and where they are soft</h2>
+      <p>The Fear &amp; Greed index is the one input with no official feed.
+      CNN publishes the number but no API; this page and the LPRS backtest
+      both use a community scrape. Checking it for uniformity turns up a
+      clear break in how it was collected:</p>
+      <div class="scroll"><table id="t-fg"><caption>Fear &amp; Greed history, by era
+        <span class="cs" id="fg-cap"></span></caption>
+        <thead><tr><th>Era</th><th>Rows</th><th>Whole numbers</th><th>Mean daily move</th></tr></thead>
+        <tbody></tbody></table></div>
+      <p id="fgnote"></p>
+      <p><strong>Mean/sd</strong>, used throughout, is the mean 4-week return
+      divided by the standard deviation of those returns across the cell. It
+      is a Sharpe-like ratio over a 4-week horizon with no risk-free
+      subtraction, so it is comparable between rows on this page and not
+      comparable to an annualized Sharpe quoted anywhere else.</p>
+      <p><strong>Costs.</strong> The LPRS backtest charges commissions per
+      contract and haircuts every option fill by 1.5% on each side to stand
+      in for the spread. It does not model taxes, and a weekly covered-call
+      programme in a taxable account generates short-term gains at ordinary
+      income rates. For anyone running this outside a retirement account,
+      the after-tax result would be materially below what is shown.</p>
+    </section>
 
   <footer>
     <p id="foot-src"></p>
@@ -936,6 +1031,59 @@ function renderResearch(R){
      <td>${fmtPct(r.total)}</td><td>${fmtPct(r.cagr)}</td>
      <td>${(r.vol*100).toFixed(1)}%</td><td>${fmtPct(r.mdd)}</td></tr>`).join("");
 
+  const PB = R.proxy_blind;
+  if (PB){
+    $("#t-proxy tbody").innerHTML = PB.rows.map(x =>
+      `<tr class="${Math.abs(x.miss) > 0.5 ? "hi" : ""}"><td>${x.d}</td>
+       <td>${fmtPct(x.real)}</td><td>${fmtPct(x.proxy)}</td>
+       <td>${x.miss >= 0 ? "+" : "−"}${Math.abs(x.miss * 100).toFixed(0)} pts</td></tr>`).join("");
+    const f18 = PB.rows.find(x => Math.abs(x.miss) > 0.5);
+    $("#proxynote").innerHTML = f18
+      ? `On ${f18.d} the fund lost <strong>${fmtPct(f18.real)}</strong> while the
+         proxy would have returned <strong>${fmtPct(f18.proxy)}</strong> — it
+         misses the single worst day short volatility has ever had by
+         <strong>${Math.abs(f18.miss * 100).toFixed(0)} percentage points</strong>.
+         The proxy's worst day in its entire history is
+         ${fmtPct(PB.worst_proxy)}; the real fund's is ${fmtPct(PB.worst_real)}.`
+      : "";
+  }
+  const SD = R.spxl_drag;
+  if (SD){
+    $("#spxl-cap").textContent = `Daily closes from ${SD.start}`;
+    $("#t-spxl tbody").innerHTML = [["SPY", SD.SPY], ["SPXL", SD.SPXL]].map(([t, v]) =>
+      `<tr class="${t === "SPXL" ? "hi" : ""}"><td class="wide">${t}</td>
+       <td>${(v.vol * 100).toFixed(1)}%</td><td>${fmtPct(v.arith)}</td>
+       <td>${fmtPct(v.drag)}</td><td>${fmtPct(v.realized)}</td></tr>`).join("");
+    $("#spxlnote").innerHTML =
+      `SPXL runs at <strong>${(SD.SPXL.vol * 100).toFixed(1)}%</strong> volatility and
+       pays <strong>${fmtPct(SD.SPXL.drag)}</strong> a year to the
+       daily reset — not far off SVIX's own drag, on the fund this strategy
+       rotates <em>into</em>. A perfect 3x of SPY would carry
+       ${(SD.ideal3x.vol * 100).toFixed(1)}% volatility and need an arithmetic
+       return above <strong>${(SD.ideal3x.breakeven * 100).toFixed(1)}% a year</strong>
+       simply to stand still. It has cleared that bar comfortably over this
+       sample because the index trended up; in a flat or choppy decade it
+       would not, and the rotation would bleed in exactly the way SVIX does
+       above its own breakeven volatility.`;
+  }
+  const FP = R.fg_provenance;
+  if (FP && FP.eras){
+    $("#fg-cap").textContent = `${FP.rows} rows, ${FP.start} to ${FP.end}`;
+    $("#t-fg tbody").innerHTML = FP.eras.map(e =>
+      `<tr class="${e.integer_share > 0.9 ? "hi" : ""}"><td>${e.era}</td>
+       <td>${e.n}</td><td>${(e.integer_share * 100).toFixed(1)}%</td>
+       <td>${e.mean_move.toFixed(2)}</td></tr>`).join("");
+    $("#fgnote").innerHTML =
+      `Every value before 2021 is a whole number; from 2021 only
+       ${(FP.eras[FP.eras.length - 1].integer_share * 100).toFixed(1)}% are. That is
+       two different collection methods, not one continuous series. The later
+       era reads like a live feed returning a float; the earlier one like
+       integers taken from a published figure or backfilled after the fact.
+       It does not prove the early data is wrong — day-to-day movement is
+       similar across all three eras — but roughly ten of the LPRS
+       backtest's sixteen years sit on the older method, and the rule cannot
+       be tested at all before this series starts.`;
+  }
   $("#foot-src").textContent =
     `Live signals recomputed every 15 minutes while the market is open. `
     + `Research tables rebuilt ${R.generated.slice(0,10)} from ${R.sample.days} `
@@ -947,6 +1095,8 @@ function renderResearch(R){
     + `records begin.`;
 }
 
+const MONTH = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct",
+               "Nov","Dec"];
 function renderLprsEvidence(E){
   if (!E) return;
   const usd = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US",
@@ -1014,6 +1164,32 @@ function renderLprsEvidence(E){
   $("#modelnote").innerHTML = `<b>How the option leg is priced.</b> ${M.options} `
     + `${M.why_it_matters} ${M.frictions}`;
 
+  if (E.variants){
+    $("#t-variants tbody").innerHTML = E.variants.map((v, i) =>
+      `<tr class="${i === 0 ? "hi" : ""}"><td class="wide">${esc(v.name)}</td>
+       <td>${usd(v.final)}</td><td>${v.cagr >= 0 ? "+" : "−"}${Math.abs(v.cagr).toFixed(2)}%</td>
+       <td>${v.maxdd.toFixed(1)}%</td><td>${v.sharpe.toFixed(2)}</td></tr>`).join("");
+  }
+  if (E.placebo){
+    const off = (E.variants || []).find(v => /no seasonal/.test(v.name));
+    $("#t-placebo tbody").innerHTML = E.placebo.map(q =>
+      `<tr class="${q.shipped ? "hi" : ""}">
+       <td>${MONTH[q.months[0]]} / ${MONTH[q.months[1]]}${q.shipped ? "  ← shipped" : ""}</td>
+       <td>+${q.cagr.toFixed(2)}%</td><td>${q.sharpe.toFixed(2)}</td></tr>`).join("");
+    const beat = off ? E.placebo.filter(q => q.cagr > off.cagr).length : null;
+    const best = E.placebo.reduce((a, b) => b.sharpe > a.sharpe ? b : a);
+    $("#seasnote").innerHTML =
+      `<b>The relaxation is doing the work; the months are close to noise.</b> `
+      + (off ? `Switching the window off entirely costs
+        ${(E.variants[0].cagr - off.cagr).toFixed(2)} points a year, and
+        <b>${beat} of the 6</b> month pairs beat having no window at all. ` : "")
+      + `Apr/Nov ranks first of six on return, which is what picking the best of
+        six looks like, and ${MONTH[best.months[0]]}/${MONTH[best.months[1]]} beats
+        it on Sharpe (${best.sharpe.toFixed(2)} against
+        ${E.placebo.find(q => q.shipped).sharpe.toFixed(2)}). Treat the calendar
+        choice as unvalidated. The honest claim is that relaxing entry somewhere
+        helps, not that April and November are special.`;
+  }
   $("#eq-sub").textContent = `${E.start} to ${E.end}, log scale`;
   STATE.eq = E;
 }

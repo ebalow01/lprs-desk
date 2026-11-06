@@ -93,6 +93,45 @@ def main() -> int:
                          stab=V5["stab"], bear=V5["bear"])
     mn = B.calc_metrics(nocc["nav"], rf)
 
+    # The Apr/Nov window is a calendar rule picked from the data, so it gets
+    # a placebo: hand the same relaxation to every other month pair and see
+    # where the shipped choice ranks. If most pairs also beat seasonal-off,
+    # the relaxation is doing the work and the months are close to noise.
+    import lprs_signals as LS
+    orig = LS.decide
+    placebo = []
+    for pair in [(1, 7), (2, 8), (3, 9), (4, 11), (5, 12), (6, 10)]:
+        def patched(fg, vix, v10, spy_, sma, current="CC", ramp=.20,
+                    episode_seasonal=False, traded_month=1, *, _p=pair, **kw):
+            kw["seasonal"] = "loose"
+            tm = (4 if traded_month == _p[0] else
+                  11 if traded_month == _p[1] else
+                  1 if traded_month in (4, 11) else traded_month)
+            return orig(fg, vix, v10, spy_, sma, current, ramp,
+                        episode_seasonal, tm, **kw)
+        LS.decide = patched
+        B.decide = patched
+        dd_, _ = B.run_lprs(df, cash_window="hold", stab=True, bear=True,
+                            seasonal="loose")
+        mm = B.calc_metrics(dd_["nav"], rf)
+        placebo.append({"months": list(pair), "cagr": round(mm["cagr"], 2),
+                        "sharpe": round(mm["sharpe"], 2),
+                        "shipped": pair == (4, 11)})
+    LS.decide = orig
+    B.decide = orig
+    placebo.sort(key=lambda x: -x["cagr"])
+
+    variants = []
+    for lbl, kw in [("v5 as shipped (Apr/Nov relaxed)", dict(seasonal="loose")),
+                    ("no seasonal window at all", dict(seasonal=None)),
+                    ("Apr/Nov, strict form", dict(seasonal="strict"))]:
+        dv, _ = B.run_lprs(df, cash_window="hold", stab=True, bear=True, **kw)
+        mv = B.calc_metrics(dv["nav"], rf)
+        variants.append({"name": lbl, "cagr": round(mv["cagr"], 2),
+                         "maxdd": round(mv["maxdd"], 1),
+                         "sharpe": round(mv["sharpe"], 2),
+                         "final": round(mv["final"])})
+
     ly, by = B.yearly_returns(nav), B.yearly_returns(bnav)
     years = [{"y": int(y), "lprs": round(ly[y], 1), "spy": round(by.get(y, 0), 1)}
              for y in sorted(ly)]
@@ -111,6 +150,8 @@ def main() -> int:
             "nocc": {k: round(float(v), 3) for k, v in mn.items()},
         },
         "years": years,
+        "variants": variants,
+        "placebo": placebo,
         "curve": {"lprs": curve(nav), "spy": curve(bnav)},
         "drawdowns": {"lprs": drawdowns(nav), "spy": drawdowns(bnav)},
         "ledger": {
