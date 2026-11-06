@@ -75,6 +75,7 @@ header{position:sticky;top:0;z-index:20;background:var(--panel);
 .logo svg{width:1rem;height:1rem;display:block}
 .sub{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-3);
   letter-spacing:.04em}
+.build{display:block;opacity:.75}
 .live{display:flex;align-items:center;gap:.4rem;font-family:var(--f-mono);
   font-size:.7rem;color:var(--ink-2);padding:.22rem .5rem;border-radius:999px;
   border:1px solid var(--rule-2);background:var(--panel-2)}
@@ -247,6 +248,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
       <span>
         <h1>LPRS Desk</h1>
         <span class="sub" id="sub">loading…</span>
+        <span class="sub build">build __BUILD__</span>
       </span>
     </div>
     <span class="live"><span class="pulse" id="pulse"></span><span id="mkt">—</span></span>
@@ -290,6 +292,9 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-block:1.3rem 0
         5110 days since 2006-07-17.</li>
     </ul>
     <p>These are backtests of mechanical rules, not a track record, and not advice.</p>
+    <p><b>Build __BUILD__.</b> If you are reviewing this page, quote that stamp:
+    it is written at publish time and is the only way to tell which version you
+    actually received.</p>
   </div>
 </noscript>
   <nav class="jump" aria-label="Sections">

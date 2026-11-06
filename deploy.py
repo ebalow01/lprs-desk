@@ -16,6 +16,7 @@ Needs NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID in the environment.
 from __future__ import annotations
 
 import hashlib
+from datetime import datetime, timezone
 import os
 import sys
 import time
@@ -32,6 +33,33 @@ INCLUDE_SUFFIX = {".html", ".json", ".css", ".js", ".svg", ".png", ".ico",
                   ".webmanifest", ".txt", ".toml"}
 EXCLUDE_NAMES = {"requirements.txt"}
 EXCLUDE_DIRS = {".git", ".github", "__pycache__", ".netlify", "node_modules"}
+
+
+def build_stamp() -> str:
+    """A publish-time identifier baked into the HTML.
+
+    Reviewers kept reporting on builds older than the one they meant to read,
+    and there is no way to tell from the outside which version a fetch
+    returned. This makes that visible without running any JavaScript.
+    """
+    import subprocess
+    sha = "nogit"
+    try:
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=10)
+        if r.returncode == 0 and r.stdout.strip():
+            sha = r.stdout.strip()
+    except Exception:                                          # noqa: BLE001
+        pass
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%MZ") + " · " + sha
+
+
+def stamp_html(path: Path, stamp: str) -> bytes:
+    """Substitute the build token, in memory only; the source keeps __BUILD__."""
+    b = path.read_bytes()
+    if path.suffix.lower() == ".html" and b"__BUILD__" in b:
+        b = b.replace(b"__BUILD__", stamp.encode("utf-8"))
+    return b
 
 
 def collect() -> dict[str, Path]:
@@ -65,8 +93,10 @@ def main() -> int:
         print("refusing to deploy: research.json missing", file=sys.stderr)
         return 2
 
-    digests = {k: hashlib.sha1(p.read_bytes()).hexdigest()
-               for k, p in files.items()}
+    stamp = build_stamp()
+    blobs = {k: stamp_html(p, stamp) for k, p in files.items()}
+    digests = {k: hashlib.sha1(b).hexdigest() for k, b in blobs.items()}
+    print(f"build stamp: {stamp}")
     print(f"{len(digests)} file(s) in the manifest")
 
     s = requests.Session()
@@ -88,7 +118,7 @@ def main() -> int:
 
     for sha in need:
         for path in by_sha.get(sha, []):
-            body = files[path].read_bytes()
+            body = blobs[path]
             for attempt in range(3):
                 u = s.put(f"{API}/deploys/{dep['id']}/files{path}",
                           data=body,
