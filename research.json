@@ -1,17 +1,17 @@
 {
- "generated": "2026-12-13T01:19:55Z",
+ "generated": "2026-12-19T15:04:38Z",
  "sample": {
   "start": "2011-01-07",
-  "end": "2026-11-11",
-  "days": 3985,
+  "end": "2026-11-18",
+  "days": 3990,
   "horizon": 21,
-  "prices_to": "2026-12-11"
+  "prices_to": "2026-12-18"
  },
  "calibration": {
-  "slope": 0.9605,
-  "intercept_bp": -1.94,
+  "slope": 0.9606,
+  "intercept_bp": -1.93,
   "r2": 0.9873,
-  "n": 1180
+  "n": 1185
  },
  "gate": {
   "entry": {
@@ -20,11 +20,11 @@
    "mean": 0.1293,
    "median": 0.1568,
    "pos": 0.703,
-   "worst": -0.2025,
+   "worst": -0.2026,
    "sharpe": 0.679,
-   "ep_mean": 0.1215,
+   "ep_mean": 0.1216,
    "ep_pos": 0.762,
-   "ep_worst": -0.2025
+   "ep_worst": -0.2026
   },
   "armed": {
    "n": 314,
@@ -34,45 +34,45 @@
    "pos": 0.688,
    "worst": -0.3287,
    "sharpe": 0.523,
-   "ep_mean": 0.1833,
+   "ep_mean": 0.1834,
    "ep_pos": 1.0,
-   "ep_worst": 0.0496
+   "ep_worst": 0.0497
   },
   "inverted": {
-   "n": 180,
+   "n": 181,
    "episodes": 24,
-   "mean": 0.0307,
-   "median": 0.0848,
-   "pos": 0.606,
+   "mean": 0.0303,
+   "median": 0.083,
+   "pos": 0.602,
    "worst": -0.7554,
-   "sharpe": 0.112,
-   "ep_mean": 0.1535,
+   "sharpe": 0.111,
+   "ep_mean": 0.1541,
    "ep_pos": 0.833,
    "ep_worst": -0.1139
   },
   "no_gate": {
-   "n": 494,
+   "n": 495,
    "episodes": 28,
-   "mean": 0.0649,
-   "median": 0.1056,
-   "pos": 0.658,
+   "mean": 0.0647,
+   "median": 0.1039,
+   "pos": 0.657,
    "worst": -0.7554,
-   "sharpe": 0.307,
-   "ep_mean": 0.1804,
+   "sharpe": 0.306,
+   "ep_mean": 0.181,
    "ep_pos": 0.857,
-   "ep_worst": -0.0739
+   "ep_worst": -0.06
   },
   "bench": {
-   "n": 3985,
+   "n": 3990,
    "episodes": 1,
-   "mean": 0.0271,
+   "mean": 0.0269,
    "median": 0.0493,
-   "pos": 0.627,
-   "worst": -0.8663,
-   "sharpe": 0.155,
-   "ep_mean": 0.0271,
+   "pos": 0.626,
+   "worst": -0.8664,
+   "sharpe": 0.153,
+   "ep_mean": 0.0269,
    "ep_pos": 1.0,
-   "ep_worst": 0.0271
+   "ep_worst": 0.0269
   }
  },
  "rejected": [
@@ -81,12 +81,12 @@
    "note": "Flat against plain contango until the sample collapses.",
    "n": 173,
    "episodes": 12,
-   "mean": 0.0812,
-   "median": 0.1096,
+   "mean": 0.0813,
+   "median": 0.1097,
    "pos": 0.694,
-   "worst": -0.2803,
+   "worst": -0.2804,
    "sharpe": 0.505,
-   "ep_mean": 0.1433,
+   "ep_mean": 0.1434,
    "ep_pos": 0.917,
    "ep_worst": -0.1544
   },
@@ -95,8 +95,8 @@
    "note": "Looks best of all, on five episodes. Not a sample.",
    "n": 36,
    "episodes": 5,
-   "mean": 0.0927,
-   "median": 0.0988,
+   "mean": 0.0928,
+   "median": 0.0989,
    "pos": 0.833,
    "worst": -0.1665,
    "sharpe": 0.777,
@@ -109,8 +109,8 @@
    "note": "Adds nothing either way.",
    "n": 186,
    "episodes": 12,
-   "mean": 0.0825,
-   "median": 0.1099,
+   "mean": 0.0826,
+   "median": 0.11,
    "pos": 0.72,
    "worst": -0.3287,
    "sharpe": 0.538,
@@ -124,11 +124,11 @@
    "n": 171,
    "episodes": 12,
    "mean": 0.0729,
-   "median": 0.1038,
+   "median": 0.1039,
    "pos": 0.69,
    "worst": -0.2928,
    "sharpe": 0.487,
-   "ep_mean": 0.1404,
+   "ep_mean": 0.1405,
    "ep_pos": 1.0,
    "ep_worst": 0.0137
   }
@@ -138,99 +138,99 @@
    {
     "band": "<45%",
     "days": 666,
-    "share": 0.1689,
+    "share": 0.1687,
     "slope": 0.1459,
-    "arith": 0.2902,
+    "arith": 0.2904,
     "drag": -0.0927,
-    "net": 0.1975
+    "net": 0.1976
    },
    {
     "band": "45-60%",
-    "days": 1313,
-    "share": 0.3329,
+    "days": 1311,
+    "share": 0.332,
     "slope": 0.1388,
-    "arith": 0.3647,
+    "arith": 0.3673,
     "drag": -0.1459,
-    "net": 0.2188
+    "net": 0.2214
    },
    {
     "band": "60-80%",
-    "days": 1264,
-    "share": 0.3205,
+    "days": 1266,
+    "share": 0.3206,
     "slope": 0.1328,
-    "arith": 0.6393,
-    "drag": -0.2632,
-    "net": 0.3761
+    "arith": 0.6368,
+    "drag": -0.2631,
+    "net": 0.3737
    },
    {
     "band": "80-100%",
     "days": 447,
-    "share": 0.1133,
+    "share": 0.1132,
     "slope": 0.0854,
-    "arith": -0.3673,
-    "drag": -0.4195,
-    "net": -0.7868
+    "arith": -0.367,
+    "drag": -0.4196,
+    "net": -0.7867
    },
    {
     "band": ">100%",
-    "days": 254,
-    "share": 0.0644,
-    "slope": 0.0522,
-    "arith": 0.0627,
-    "drag": -0.5179,
-    "net": -0.4551
+    "days": 259,
+    "share": 0.0656,
+    "slope": 0.0524,
+    "arith": 0.1909,
+    "drag": -0.5146,
+    "net": -0.3238
    }
   ],
-  "corr_vol_slope": -0.276,
-  "arith": 0.3377,
-  "breakeven_vol": 0.8219,
-  "share_above": 0.1592
+  "corr_vol_slope": -0.277,
+  "arith": 0.346,
+  "breakeven_vol": 0.8319,
+  "share_above": 0.1512
  },
  "lifetime": {
   "start": "2022-03-30",
-  "end": "2026-12-11",
-  "years": 4.7,
+  "end": "2026-12-18",
+  "years": 4.72,
   "rows": [
    {
     "t": "SVIX",
-    "total": 0.1704,
-    "cagr": 0.034,
-    "vol": 0.6767,
+    "total": 0.3279,
+    "cagr": 0.0619,
+    "vol": 0.6774,
     "mdd": -0.793
    },
    {
     "t": "SPY",
-    "total": 0.6331,
-    "cagr": 0.11,
-    "vol": 0.1735,
+    "total": 0.6898,
+    "cagr": 0.1176,
+    "vol": 0.1742,
     "mdd": -0.2161
    },
    {
     "t": "UVIX",
-    "total": -0.9997,
-    "cagr": -0.8228,
-    "vol": 1.3892,
+    "total": -0.9998,
+    "cagr": -0.8323,
+    "vol": 1.3903,
     "mdd": -0.9999
    },
    {
     "t": "VXX",
-    "total": -0.9442,
-    "cagr": -0.4588,
-    "vol": 0.6707,
+    "total": -0.9516,
+    "cagr": -0.4736,
+    "vol": 0.6714,
     "mdd": -0.9628
    },
    {
     "t": "VIXY",
-    "total": -0.9325,
-    "cagr": -0.4363,
-    "vol": 0.7001,
+    "total": -0.9416,
+    "cagr": -0.4521,
+    "vol": 0.7007,
     "mdd": -0.9632
    },
    {
     "t": "SVXY",
-    "total": 0.8411,
-    "cagr": 0.1386,
-    "vol": 0.3517,
+    "total": 0.9682,
+    "cagr": 0.1543,
+    "vol": 0.352,
     "mdd": -0.4645
    }
   ]
@@ -373,7 +373,7 @@
     "trough": "2020-03-18",
     "drop": -0.9525,
     "recovered": null,
-    "yrs_trough": 6.7,
+    "yrs_trough": 6.8,
     "yrs_peak": 8.9,
     "needed": 20.0445
    }
@@ -400,9 +400,9 @@
   ]
  },
  "contango": {
-  "share": 0.89,
+  "share": 0.8901,
   "since": "2006-07-17",
-  "days": 5135
+  "days": 5140
  },
  "proxy_blind": {
   "worst_proxy": -0.4305,
@@ -444,28 +444,28 @@
  },
  "spxl_drag": {
   "SPY": {
-   "vol": 0.1849,
-   "arith": 0.1455,
+   "vol": 0.1851,
+   "arith": 0.1473,
    "drag": -0.0171,
-   "realized": 0.1367
+   "realized": 0.1387
   },
   "SPXL": {
-   "vol": 0.5484,
-   "arith": 0.3832,
-   "drag": -0.1504,
-   "realized": 0.2587
+   "vol": 0.5488,
+   "arith": 0.3884,
+   "drag": -0.1506,
+   "realized": 0.2649
   },
   "ideal3x": {
-   "vol": 0.5548,
-   "drag": -0.1539,
-   "breakeven": 0.1539
+   "vol": 0.5552,
+   "drag": -0.1541,
+   "breakeven": 0.1541
   },
   "start": "2008-11-05"
  },
  "fg_provenance": {
   "start": "2011-01-03",
-  "end": "2026-12-11",
-  "rows": 3988,
+  "end": "2026-12-18",
+  "rows": 3993,
   "eras": [
    {
     "era": "2011-2015",
@@ -481,8 +481,8 @@
    },
    {
     "era": "2021-present",
-    "n": 1493,
-    "integer_share": 0.0281,
+    "n": 1498,
+    "integer_share": 0.028,
     "mean_move": 3.43
    }
   ]
