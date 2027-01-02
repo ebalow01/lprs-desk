@@ -1,78 +1,78 @@
 {
- "generated": "2026-12-26T15:46:13Z",
+ "generated": "2027-01-02T16:26:25Z",
  "sample": {
   "start": "2011-01-07",
-  "end": "2026-11-24",
-  "days": 3994,
+  "end": "2026-12-01",
+  "days": 3998,
   "horizon": 21,
-  "prices_to": "2026-12-24"
+  "prices_to": "2026-12-31"
  },
  "calibration": {
   "slope": 0.9607,
-  "intercept_bp": -1.93,
+  "intercept_bp": -1.85,
   "r2": 0.9873,
-  "n": 1189
+  "n": 1193
  },
  "gate": {
   "entry": {
    "n": 37,
    "episodes": 21,
-   "mean": 0.1293,
+   "mean": 0.1294,
    "median": 0.1568,
    "pos": 0.703,
-   "worst": -0.2026,
-   "sharpe": 0.679,
-   "ep_mean": 0.1216,
+   "worst": -0.2024,
+   "sharpe": 0.68,
+   "ep_mean": 0.1217,
    "ep_pos": 0.762,
-   "ep_worst": -0.2026
+   "ep_worst": -0.2024
   },
   "armed": {
    "n": 314,
    "episodes": 17,
-   "mean": 0.0845,
-   "median": 0.1149,
+   "mean": 0.0846,
+   "median": 0.1151,
    "pos": 0.688,
-   "worst": -0.3287,
-   "sharpe": 0.523,
-   "ep_mean": 0.1834,
+   "worst": -0.3286,
+   "sharpe": 0.524,
+   "ep_mean": 0.1835,
    "ep_pos": 1.0,
-   "ep_worst": 0.0497
+   "ep_worst": 0.0498
   },
   "inverted": {
-   "n": 185,
+   "n": 186,
    "episodes": 24,
-   "mean": 0.0339,
-   "median": 0.0902,
-   "pos": 0.611,
-   "worst": -0.7555,
-   "sharpe": 0.125,
-   "ep_mean": 0.1602,
+   "mean": 0.0354,
+   "median": 0.093,
+   "pos": 0.613,
+   "worst": -0.7554,
+   "sharpe": 0.13,
+   "ep_mean": 0.1614,
    "ep_pos": 0.875,
-   "ep_worst": -0.1139
+   "ep_worst": -0.1138
   },
   "no_gate": {
-   "n": 499,
+   "n": 500,
    "episodes": 28,
-   "mean": 0.0658,
-   "median": 0.108,
-   "pos": 0.659,
-   "worst": -0.7555,
-   "sharpe": 0.312,
-   "ep_mean": 0.1862,
+   "mean": 0.0663,
+   "median": 0.1082,
+   "pos": 0.66,
+   "worst": -0.7554,
+   "sharpe": 0.315,
+   "ep_mean": 0.1872,
    "ep_pos": 0.893,
-   "ep_worst": -0.0247
+   "ep_worst": -0.0245
   },
   "bench": {
-   "n": 3994,
+   "n": 3998,
    "episodes": 1,
-   "mean": 0.0271,
-   "median": 0.0493,
+   "mean": 0.0273,
+   "median": 0.0496,
    "pos": 0.626,
    "worst": -0.8664,
-   "sharpe": 0.154,
-   "ep_mean": 0.0271,
+   "sharpe": 0.156,
+   "ep_mean": 0.0273,
    "ep_pos": 1.0,
-   "ep_worst": 0.0271
+   "ep_worst": 0.0273
   }
  },
  "rejected": [
@@ -81,12 +81,12 @@
    "note": "Flat against plain contango until the sample collapses.",
    "n": 173,
    "episodes": 12,
-   "mean": 0.0813,
-   "median": 0.1097,
+   "mean": 0.0814,
+   "median": 0.1098,
    "pos": 0.694,
-   "worst": -0.2804,
-   "sharpe": 0.505,
-   "ep_mean": 0.1434,
+   "worst": -0.2803,
+   "sharpe": 0.506,
+   "ep_mean": 0.1435,
    "ep_pos": 0.917,
    "ep_worst": -0.1544
   },
@@ -95,42 +95,42 @@
    "note": "Looks best of all, on five episodes. Not a sample.",
    "n": 36,
    "episodes": 5,
-   "mean": 0.0928,
-   "median": 0.0989,
+   "mean": 0.0929,
+   "median": 0.099,
    "pos": 0.833,
-   "worst": -0.1665,
-   "sharpe": 0.777,
-   "ep_mean": 0.0994,
+   "worst": -0.1664,
+   "sharpe": 0.779,
+   "ep_mean": 0.0996,
    "ep_pos": 0.8,
-   "ep_worst": -0.0789
+   "ep_worst": -0.0787
   },
   {
    "name": "Near-term curve (VIX9D < VIX)",
    "note": "Adds nothing either way.",
    "n": 186,
    "episodes": 12,
-   "mean": 0.0826,
-   "median": 0.11,
+   "mean": 0.0827,
+   "median": 0.1102,
    "pos": 0.72,
-   "worst": -0.3287,
-   "sharpe": 0.538,
-   "ep_mean": 0.1098,
+   "worst": -0.3286,
+   "sharpe": 0.539,
+   "ep_mean": 0.1099,
    "ep_pos": 0.917,
-   "ep_worst": -0.3287
+   "ep_worst": -0.3286
   },
   {
    "name": "Enter only while VIX is falling",
    "note": "Worse. Entering into a rising VIX is the better side.",
    "n": 171,
    "episodes": 12,
-   "mean": 0.0729,
-   "median": 0.1039,
+   "mean": 0.073,
+   "median": 0.1041,
    "pos": 0.69,
-   "worst": -0.2928,
-   "sharpe": 0.487,
-   "ep_mean": 0.1405,
+   "worst": -0.2927,
+   "sharpe": 0.488,
+   "ep_mean": 0.1406,
    "ep_pos": 1.0,
-   "ep_worst": 0.0137
+   "ep_worst": 0.0139
   }
  ],
  "drag": {
@@ -138,99 +138,99 @@
    {
     "band": "<45%",
     "days": 666,
-    "share": 0.1685,
+    "share": 0.1683,
     "slope": 0.1459,
-    "arith": 0.2904,
+    "arith": 0.2914,
     "drag": -0.0928,
-    "net": 0.1976
+    "net": 0.1986
    },
    {
     "band": "45-60%",
     "days": 1311,
-    "share": 0.3316,
+    "share": 0.3313,
     "slope": 0.1388,
-    "arith": 0.3673,
+    "arith": 0.3686,
     "drag": -0.1459,
-    "net": 0.2214
+    "net": 0.2227
    },
    {
     "band": "60-80%",
     "days": 1266,
-    "share": 0.3203,
+    "share": 0.3199,
     "slope": 0.1328,
-    "arith": 0.6368,
+    "arith": 0.6383,
     "drag": -0.2631,
-    "net": 0.3738
+    "net": 0.3752
    },
    {
     "band": "80-100%",
     "days": 447,
-    "share": 0.1131,
+    "share": 0.113,
     "slope": 0.0854,
-    "arith": -0.367,
+    "arith": -0.3656,
     "drag": -0.4197,
-    "net": -0.7867
+    "net": -0.7853
    },
    {
     "band": ">100%",
-    "days": 263,
-    "share": 0.0665,
-    "slope": 0.0547,
-    "arith": 0.2349,
-    "drag": -0.5075,
-    "net": -0.2726
+    "days": 267,
+    "share": 0.0675,
+    "slope": 0.0562,
+    "arith": 0.2181,
+    "drag": -0.501,
+    "net": -0.2828
    }
   ],
-  "corr_vol_slope": -0.274,
+  "corr_vol_slope": -0.273,
   "arith": 0.3488,
-  "breakeven_vol": 0.8353,
-  "share_above": 0.15
+  "breakeven_vol": 0.8352,
+  "share_above": 0.1509
  },
  "lifetime": {
   "start": "2022-03-30",
-  "end": "2026-12-24",
-  "years": 4.74,
+  "end": "2026-12-31",
+  "years": 4.76,
   "rows": [
    {
     "t": "SVIX",
-    "total": 0.3935,
-    "cagr": 0.0726,
-    "vol": 0.6765,
+    "total": 0.3712,
+    "cagr": 0.0686,
+    "vol": 0.6757,
     "mdd": -0.793
    },
    {
     "t": "SPY",
-    "total": 0.7196,
-    "cagr": 0.1213,
-    "vol": 0.174,
+    "total": 0.6805,
+    "cagr": 0.1153,
+    "vol": 0.1738,
     "mdd": -0.2161
    },
    {
     "t": "UVIX",
     "total": -0.9998,
-    "cagr": -0.8352,
-    "vol": 1.3883,
+    "cagr": -0.8332,
+    "vol": 1.3867,
     "mdd": -0.9999
    },
    {
     "t": "VXX",
-    "total": -0.9542,
-    "cagr": -0.4784,
-    "vol": 0.6705,
+    "total": -0.9533,
+    "cagr": -0.475,
+    "vol": 0.6698,
     "mdd": -0.9628
    },
    {
     "t": "VIXY",
-    "total": -0.9446,
-    "cagr": -0.457,
-    "vol": 0.6997,
+    "total": -0.9433,
+    "cagr": -0.4531,
+    "vol": 0.6989,
     "mdd": -0.9632
    },
    {
     "t": "SVXY",
-    "total": 1.0132,
-    "cagr": 0.1592,
-    "vol": 0.3515,
+    "total": 0.9989,
+    "cagr": 0.1568,
+    "vol": 0.3511,
     "mdd": -0.4645
    }
   ]
@@ -402,7 +402,7 @@
  "contango": {
   "share": 0.8902,
   "since": "2006-07-17",
-  "days": 5144
+  "days": 5148
  },
  "proxy_blind": {
   "worst_proxy": -0.4305,
@@ -445,27 +445,27 @@
  "spxl_drag": {
   "SPY": {
    "vol": 0.185,
-   "arith": 0.1481,
+   "arith": 0.1467,
    "drag": -0.0171,
-   "realized": 0.1396
+   "realized": 0.138
   },
   "SPXL": {
-   "vol": 0.5487,
-   "arith": 0.3909,
-   "drag": -0.1505,
-   "realized": 0.2682
+   "vol": 0.5485,
+   "arith": 0.3865,
+   "drag": -0.1504,
+   "realized": 0.2627
   },
   "ideal3x": {
-   "vol": 0.555,
-   "drag": -0.154,
-   "breakeven": 0.154
+   "vol": 0.5549,
+   "drag": -0.1539,
+   "breakeven": 0.1539
   },
   "start": "2008-11-05"
  },
  "fg_provenance": {
   "start": "2011-01-03",
-  "end": "2026-12-24",
-  "rows": 3997,
+  "end": "2027-01-01",
+  "rows": 4002,
   "eras": [
    {
     "era": "2011-2015",
@@ -481,9 +481,9 @@
    },
    {
     "era": "2021-present",
-    "n": 1502,
-    "integer_share": 0.028,
-    "mean_move": 3.44
+    "n": 1507,
+    "integer_share": 0.0279,
+    "mean_move": 3.43
    }
   ]
  }
